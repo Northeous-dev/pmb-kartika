@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PMB Kartika — Aplikasi Klinik Bidan Offline & Sync</title>
+  <meta name="description" content="Aplikasi manajemen klinik offline-first & sinkronisasi cloud untuk Praktek Mandiri Bidan Kartika" />
+  <meta name="theme-color" content="#ec5b72" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PMB Kartika" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <style>
+    :root {
+      /* Palette harmonis dari Logo PMB Kartika (Coral Rose & Bintang Emas) */
+      --rose-50: #fff5f6;
+      --rose-100: #ffe4e8;
+      --rose-200: #fecdd5;
+      --rose-300: #fda4b4;
+      --rose-400: #f67286;
+      --rose-500: #ec5b72;
+      --rose-600: #d93f5a;
+      --rose-700: #b82b45;
+      --gold-50: #fffbeb;
+      --gold-100: #fef3c7;
+      --gold-400: #f4b942;
+      --gold-600: #d97706;
+      --teal-50: #f0fdfa;
+      --teal-100: #ccfbf1;
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-700: #1d4ed8;
+      --purple-50: #faf5ff;
+      --purple-700: #7e22ce;
+      --red-50: #fef2f2;
+      --red-600: #dc2626;
+      --green-50: #f0fdf4;
+      --green-700: #15803d;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 20px rgba(236, 91, 114, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 10px 28px rgba(236, 91, 114, 0.14), 0 3px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.18);
+      --sidebar-w: 268px;
+      --base-font: 14px;
+    }
+
+    body.large-text { --base-font: 16px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top right, #fff1f3 0%, #fff9fa 45%, #f8fafc 100%);
+      color: var(--slate-800);
+      font-size: var(--base-font);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+    /* Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--rose-100);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .brand {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--rose-100);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #fff5f6 0%, #fffbeb 100%);
+    }
+
+    .brand-logo-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid var(--rose-200);
+      padding: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(236, 91, 114, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 1.08em;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.8em;
+      color: var(--rose-600);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--slate-400);
+      padding: 12px 14px 4px;
+    }
+
+    .nav-list {
+      padding: 6px 10px 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--rose-500), var(--rose-600));
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(217, 63, 90, 0.28);
+      transform: none;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--rose-100);
+      color: var(--rose-700);
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--rose-100);
+      background: var(--rose-50);
+      font-size: 12px;
+    }
+
+    /* Main */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rose-100);
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-logo-mini {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1.5px solid var(--rose-200);
+      padding: 2px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--rose-200);
+      background: #fff;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--rose-600);
+    }
+
+    .page-title {
+      font-size: 1.2em;
+      font-weight: 800;
+      color: var(--slate-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-date { font-size: 0.82em; color: var(--slate-500); }
+
+    .topbar-center {
+      flex: 1;
+      max-width: 360px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .global-search-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--rose-200);
+      background: #fff;
+      color: var(--slate-400);
+      font-size: 0.9em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .global-search-btn:hover {
+      border-color: var(--rose-400);
+      color: var(--slate-600);
+      box-shadow: 0 3px 10px rgba(236, 91, 114, 0.1);
+    }
+
+    .kbd {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--slate-100);
+      color: var(--slate-500);
+      border: 1px solid var(--slate-200);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-700);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--rose-50); border-color: var(--rose-200); color: var(--rose-700); }
+    .icon-btn.active { background: var(--rose-100); border-color: var(--rose-400); color: var(--rose-700); }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--teal-50);
+      color: var(--teal-700);
+      border: 1px solid var(--teal-100);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-pill.offline { background: var(--gold-50); color: var(--gold-600); border-color: var(--gold-100); }
+    .sync-pill.syncing { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-100); }
+    .sync-pill.error { background: var(--red-50); color: var(--red-600); border-color: #fecaca; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sync-pill.syncing .dot { animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
+
+    .content {
+      padding: 20px 22px 48px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Hero Welcome Banner */
+    .hero-banner {
+      background: linear-gradient(125deg, #ffffff 0%, #fff1f3 58%, #fffbeb 100%);
+      border: 1px solid var(--rose-200);
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 185, 66, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: #fff;
+      border: 2px solid var(--rose-200);
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(236, 91, 114, 0.18);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .hero-greeting {
+      font-size: 0.85em;
+      font-weight: 700;
+      color: var(--rose-600);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-title {
+      font-size: 1.4em;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.25;
+      margin: 2px 0;
+    }
+
+    .hero-sub {
+      font-size: 0.88em;
+      color: var(--slate-600);
+    }
+
+    /* Quick Action Grid (Super Accessible Menus) */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .quick-tile {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--rose-300);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .quick-tile:active { transform: scale(0.97); }
+
+    .quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quick-label {
+      font-size: 0.86em;
+      font-weight: 800;
+      color: var(--slate-800);
+      line-height: 1.2;
+    }
+
+    .qi-rose { background: linear-gradient(135deg, #ffe4e8, #fecdd5); color: var(--rose-700); }
+    .qi-teal { background: linear-gradient(135deg, #ccfbf1, #99f6e4); color: var(--teal-700); }
+    .qi-gold { background: linear-gradient(135deg, #fef3c7, #fde68a); color: var(--gold-600); }
+    .qi-blue { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: var(--blue-700); }
+    .qi-purple { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: var(--purple-700); }
+    .qi-green { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: var(--green-700); }
+
+    /* Cards & Grids */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.08em;
+      font-weight: 800;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--rose-300);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi-label { font-size: 0.85em; font-weight: 700; color: var(--slate-500); margin-bottom: 3px; }
+    .kpi-value { font-size: 1.55em; font-weight: 800; color: var(--slate-900); line-height: 1.15; }
+    .kpi-sub { font-size: 0.8em; color: var(--slate-500); margin-top: 4px; }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.92em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose-500), var(--rose-600));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 63, 90, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-teal { background: var(--teal-600); color: #fff; }
+    .btn-teal:hover { background: var(--teal-700); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-wa:hover { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--slate-700); border-color: var(--slate-300); }
+    .btn-outline:hover { background: var(--slate-50); border-color: var(--slate-400); }
+    .btn-soft { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-200); }
+    .btn-soft:hover { background: var(--rose-100); }
+    .btn-danger { background: var(--red-50); color: var(--red-600); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 6px 11px; font-size: 0.85em; border-radius: 9px; }
+
+    /* Forms */
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    label { font-size: 0.88em; font-weight: 700; color: var(--slate-700); }
+    input[type="text"], input[type="number"], input[type="date"], input[type="tel"], input[type="url"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--slate-900);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--rose-400);
+      box-shadow: 0 0 0 3px rgba(236, 91, 114, 0.16);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-rose { background: var(--rose-100); color: var(--rose-700); }
+    .badge-teal { background: var(--teal-100); color: var(--teal-700); }
+    .badge-amber { background: var(--gold-100); color: var(--gold-600); }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-slate { background: var(--slate-100); color: var(--slate-600); }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.92em;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .alert-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .alert-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .alert-info { background: var(--teal-50); color: var(--teal-700); border-color: var(--teal-100); }
+    .alert-rose { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-200); }
+
+    /* Pregnancy Progress Tracker */
+    .preg-box {
+      background: linear-gradient(135deg, #fff5f6, #fffbeb);
+      border: 1.5px solid var(--rose-200);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .preg-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+    .preg-stats small { display: block; font-size: 11px; font-weight: 800; color: var(--slate-500); text-transform: uppercase; }
+    .preg-stats strong { font-size: 1.2em; color: var(--rose-700); }
+    .progress-track {
+      height: 10px;
+      background: #ffe4e8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rose-400), var(--gold-400));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .trimester-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-500);
+      margin-top: 5px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--slate-200); }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th {
+      background: var(--rose-50);
+      text-align: left;
+      font-size: 0.85em;
+      font-weight: 800;
+      color: var(--rose-700);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--rose-100);
+      white-space: nowrap;
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fffafb; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-600);
+      font-weight: 700;
+      font-size: 0.88em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active { background: var(--rose-500); color: #fff; border-color: var(--rose-500); }
+
+    /* Pages */
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeSlide 0.22s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--slate-400); font-weight: 600; }
+
+    /* Charts */
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bar-label { width: 88px; font-size: 0.86em; font-weight: 700; color: var(--slate-700); }
+    .bar-track { flex: 1; height: 12px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+    .bar-val { width: 34px; text-align: right; font-weight: 800; font-size: 0.88em; color: var(--slate-800); }
+
+    /* Modal & Search Palette */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeSlide 0.18s ease;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #fff5f6, #ffffff);
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; }
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--slate-50);
+    }
+
+    /* Mobile All-Menu Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      display: none;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      background: #fff;
+      width: 100%;
+      border-radius: 24px 24px 0 0;
+      padding: 14px 18px calc(22px + env(safe-area-inset-bottom));
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 999px; background: var(--slate-300); margin: 0 auto 14px; }
+    .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* Floating Action Button (Quick Add on Mobile/Desktop) */
+    .fab {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--rose-500), var(--rose-600));
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(217, 63, 90, 0.38);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      transition: transform 0.2s ease;
+    }
+    .fab:hover { transform: scale(1.07); }
+    .fab:active { transform: scale(0.95); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--slate-900);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlide 0.2s ease;
+    }
+    .toast.success { background: #0f766e; }
+    .toast.error { background: #be123c; }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--rose-100);
+      z-index: 45;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .mobile-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+    .mobile-nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 2px;
+      border-radius: 12px;
+      color: var(--slate-500);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    .mobile-nav-btn.active { color: var(--rose-600); background: var(--rose-50); }
+    .mobile-dot {
+      position: absolute;
+      top: 4px;
+      right: 16%;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--rose-600);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .mobile-dot.show { display: inline-flex; }
+
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 35; }
+    .sidebar-overlay.open { display: block; }
+
+    /* Search result items */
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 5px;
+    }
+    .search-item:hover { background: var(--rose-50); border-color: var(--rose-200); }
+
+    /* Print */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #fff;
+        color: #000;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar-center { max-width: 220px; }
+    }
+    @media (max-width: 840px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .mobile-logo-mini { display: block; }
+      .mobile-nav { display: block; }
+      .topbar-center { display: none; }
+      .content { padding: 14px 14px 96px; }
+      .topbar { padding: 10px 14px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .fab { bottom: 82px; right: 16px; width: 50px; height: 50px; }
+      .toast-wrap { top: 64px; right: 12px; left: 12px; }
+    }
+    @media (max-width: 520px) {
+      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .quick-tile { padding: 11px 6px; }
+      .hero-logo { width: 58px; height: 58px; }
+      .hero-title { font-size: 1.18em; }
+      .grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-card { padding: 12px; }
+      .kpi-value { font-size: 1.25em; }
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img id="sidebarLogoImg" src="./assets/logo.png" alt="Logo PMB Kartika" />
+        </div>
+        <div>
+          <div class="brand-title" id="sidebarClinicName">PMB Kartika</div>
+          <div class="brand-sub" id="sidebarBidanName">Bd. Kartika, S.Tr.Keb</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <div class="nav-section-label">Utama</div>
+        <button class="nav-item active" data-page="beranda" onclick="goPage('beranda')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Beranda
+        </button>
+        <button class="nav-item" data-page="antrean" onclick="goPage('antrean')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Antrean & Daftar
+          <span class="nav-badge" id="navQueueCount">0</span>
+        </button>
+        <button class="nav-item" data-page="periksa" onclick="goPage('periksa')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Pemeriksaan (EMR)
+        </button>
+
+        <div class="nav-section-label">Manajemen Klinik</div>
+        <button class="nav-item" data-page="pasien" onclick="goPage('pasien')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Data Pasien
+        </button>
+        <button class="nav-item" data-page="jadwal" onclick="goPage('jadwal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Jadwal & WA
+          <span class="nav-badge" id="navReminderCount">0</span>
+        </button>
+        <button class="nav-item" data-page="inventaris" onclick="goPage('inventaris')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Obat, Alkon & Vaksin
+        </button>
+        <button class="nav-item" data-page="kasir" onclick="goPage('kasir')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Kasir & Kwitansi
+          <span class="nav-badge" id="navCashierCount">0</span>
+        </button>
+
+        <div class="nav-section-label">Sistem & Cloud</div>
+        <button class="nav-item" data-page="pengaturan" onclick="goPage('pengaturan')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          Sync Cloud, Laporan & Backup
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="font-weight:800;color:var(--rose-700);">Offline-First + Auto Sync</div>
+        <div id="sidebarSyncHint" style="color:var(--slate-500);margin-top:2px;">Data lokal aman di perangkat</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img id="mobileLogoImg" class="mobile-logo-mini" src="./assets/logo.png" alt="Logo PMB Kartika" onclick="goPage('beranda')" />
+          <div>
+            <div class="page-title" id="topbarTitle">Beranda</div>
+            <div class="page-date" id="topbarDate"></div>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <button class="global-search-btn" onclick="openGlobalSearch()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Cari pasien, obat, atau menu...</span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="openGlobalSearch()" title="Pencarian Cepat">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button class="icon-btn" id="textSizeBtn" onclick="toggleLargeText()" title="Perbesar / Normal Ukuran Teks">A+</button>
+          <button class="sync-pill" id="syncBadge" onclick="goPage('pengaturan')" title="Status Offline & Sinkronisasi Cloud">
+            <span class="dot"></span>
+            <span id="syncText">Siap Offline</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="installAppBtn" onclick="triggerInstallApp()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="hide-xs">Install</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. BERANDA -->
+        <section class="page-section active" id="page-beranda">
+          <!-- Hero Welcome with Official Logo -->
+          <div class="hero-banner">
+            <div class="hero-left">
+              <img id="heroLogoImg" class="hero-logo" src="./assets/logo.png" alt="Logo PMB Kartika" />
+              <div>
+                <div class="hero-greeting" id="heroGreeting">Selamat Datang di PMB Kartika</div>
+                <div class="hero-title" id="heroClinicTitle">Praktek Mandiri Bidan Kartika</div>
+                <div class="hero-sub" id="heroSubInfo">Melayani ANC, KB, Imunisasi & Nifas dengan sepenuh hati</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="openPatientModal()">+ Pasien Baru</button>
+              <button class="btn btn-teal" onclick="goPage('antrean')">+ Daftar Antrean</button>
+            </div>
+          </div>
+
+          <!-- 6-Tile Super Accessible Quick Menu -->
+          <div class="quick-grid">
+            <button class="quick-tile" onclick="goPage('antrean')">
+              <div class="quick-icon qi-rose">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              </div>
+              <div class="quick-label">Antrean Baru</div>
+            </button>
+            <button class="quick-tile" onclick="quickStartService('ANC')">
+              <div class="quick-icon qi-gold">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
+              <div class="quick-label">Periksa ANC</div>
+            </button>
+            <button class="quick-tile" onclick="quickStartService('KB')">
+              <div class="quick-icon qi-teal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              </div>
+              <div class="quick-label">Layanan KB</div>
+            </button>
+            <button class="quick-tile" onclick="quickStartService('Imunisasi')">
+              <div class="quick-icon qi-blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="quick-label">Imunisasi</div>
+            </button>
+            <button class="quick-tile" onclick="goPage('jadwal')">
+              <div class="quick-icon qi-green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
+              <div class="quick-label">Pengingat WA</div>
+            </button>
+            <button class="quick-tile" onclick="goPage('kasir')">
+              <div class="quick-icon qi-purple">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              <div class="quick-label">Kasir & Struk</div>
+            </button>
+          </div>
+
+          <!-- Interactive Clickable KPI Cards -->
+          <div class="grid grid-4" style="margin-bottom:18px;">
+            <div class="kpi-card" onclick="goPage('antrean')">
+              <div>
+                <div class="kpi-label">Antrean Hari Ini</div>
+                <div class="kpi-value" id="kpiQueue">0</div>
+                <div class="kpi-sub" id="kpiQueueSub">Klik untuk buka</div>
+              </div>
+              <div class="kpi-icon qi-rose">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card" onclick="goPage('pasien')">
+              <div>
+                <div class="kpi-label">Total Pasien</div>
+                <div class="kpi-value" id="kpiPatients">0</div>
+                <div class="kpi-sub">Database RM PMB</div>
+              </div>
+              <div class="kpi-icon qi-teal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card" onclick="goPage('kasir')">
+              <div>
+                <div class="kpi-label">Pendapatan Hari Ini</div>
+                <div class="kpi-value" id="kpiRevenue">Rp 0</div>
+                <div class="kpi-sub" id="kpiUnpaidSub">0 tagihan kasir</div>
+              </div>
+              <div class="kpi-icon qi-blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card" onclick="openLowStock()">
+              <div>
+                <div class="kpi-label">Stok Menipis</div>
+                <div class="kpi-value" id="kpiLowStock">0</div>
+                <div class="kpi-sub">Perlu restock segera</div>
+              </div>
+              <div class="kpi-icon qi-gold">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Lists + Offline Visual Chart -->
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Antrean Aktif Hari Ini</div>
+                <button class="btn btn-soft btn-sm" onclick="goPage('antrean')">Kelola Antrean</button>
+              </div>
+              <div id="dashQueueList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Pengingat HPL, KB & Imunisasi</div>
+                <button class="btn btn-soft btn-sm" onclick="goPage('jadwal')">Semua Jadwal</button>
+              </div>
+              <div id="dashReminderList"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Statistik Layanan PMB Kartika</div>
+              <button class="btn btn-outline btn-sm" onclick="goPage('pengaturan')">Laporan & Export</button>
+            </div>
+            <div id="dashServiceChart"></div>
+          </div>
+        </section>
+
+        <!-- 2. ANTREAN -->
+        <section class="page-section" id="page-antrean">
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Daftarkan Antrean Baru</div>
+                <button class="btn btn-soft btn-sm" onclick="openPatientModal()">+ Pasien Baru</button>
+              </div>
+              <form onsubmit="addQueue(event)">
+                <div class="form-group">
+                  <label>Pilih Pasien</label>
+                  <select id="qPatient" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Jenis Layanan Kebidanan</label>
+                  <select id="qService" required>
+                    <option value="ANC">ANC (Periksa Kehamilan)</option>
+                    <option value="KB">KB (Keluarga Berencana)</option>
+                    <option value="Imunisasi">Imunisasi Bayi / Balita</option>
+                    <option value="Nifas">Nifas (PNC)</option>
+                    <option value="Umum">Konsultasi Umum / Persalinan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Keluhan / Catatan Kunjungan</label>
+                  <input type="text" id="qNote" placeholder="Contoh: Kontrol kehamilan / Suntik KB 3 bulan" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Ambil Nomor Antrean</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Daftar Antrean Hari Ini</div>
+                <span class="badge badge-rose" id="queueSummaryBadge">0 Antrean</span>
+              </div>
+              <div id="queueFullList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PEMERIKSAAN (EMR) -->
+        <section class="page-section" id="page-periksa">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pemeriksaan Kebidanan (EMR)</div>
+              <span class="badge badge-teal">Deteksi Dini Resti Aktif</span>
+            </div>
+
+            <form id="emrForm" onsubmit="saveEMR(event)">
+              <input type="hidden" id="emrQueueId" />
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label>Pasien</label>
+                  <select id="emrPatient" required onchange="checkRiskBadges()"></select>
+                </div>
+                <div class="form-group">
+                  <label>Jenis Layanan</label>
+                  <select id="emrService" required onchange="renderServiceFields()">
+                    <option value="ANC">ANC (Periksa Kehamilan)</option>
+                    <option value="KB">KB (Keluarga Berencana)</option>
+                    <option value="Imunisasi">Imunisasi Bayi / Balita</option>
+                    <option value="Nifas">Nifas (PNC)</option>
+                    <option value="Umum">Konsultasi Umum / Persalinan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tanggal Periksa</label>
+                  <input type="date" id="emrDate" required />
+                </div>
+              </div>
+
+              <!-- Real-time Alerts -->
+              <div id="emrAlerts"></div>
+
+              <div style="font-weight:800;margin:12px 0 8px;color:var(--rose-700);">1. Tanda Vital & Antropometri</div>
+              <div class="grid grid-4">
+                <div class="form-group"><label>TD Sistolik (mmHg)</label><input type="number" id="vSys" placeholder="120" oninput="checkRiskBadges()" /></div>
+                <div class="form-group"><label>TD Diastolik (mmHg)</label><input type="number" id="vDia" placeholder="80" oninput="checkRiskBadges()" /></div>
+                <div class="form-group"><label>Berat Badan (kg)</label><input type="number" step="0.1" id="vBb" placeholder="58.5" /></div>
+                <div class="form-group"><label>LILA (cm)</label><input type="number" step="0.1" id="vLila" placeholder="25.5" oninput="checkRiskBadges()" /></div>
+                <div class="form-group"><label>Tinggi Badan (cm)</label><input type="number" step="0.1" id="vTb" placeholder="158" /></div>
+                <div class="form-group"><label>Suhu (°C)</label><input type="number" step="0.1" id="vSuhu" placeholder="36.6" /></div>
+                <div class="form-group"><label>Nadi (x/menit)</label><input type="number" id="vNadi" placeholder="82" /></div>
+                <div class="form-group"><label>Biaya Jasa Bidan (Rp)</label><input type="number" id="emrServiceFee" value="50000" min="0" step="1000" oninput="renderRxList()" /></div>
+              </div>
+
+              <div style="font-weight:800;margin:12px 0 8px;color:var(--teal-700);">2. Data Khusus Kebidanan</div>
+              <div id="serviceSpecificFields"></div>
+
+              <div style="font-weight:800;margin:12px 0 8px;color:var(--slate-800);">3. Catatan SOAP</div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>S — Subjektif (Keluhan)</label><textarea id="soapS" placeholder="Keluhan pasien..."></textarea></div>
+                <div class="form-group"><label>O — Objektif (Pemeriksaan Fisik)</label><textarea id="soapO" placeholder="KU, konjungtiva, edema..."></textarea></div>
+                <div class="form-group"><label>A — Asesmen / Diagnosa</label><textarea id="soapA" placeholder="Diagnosa kebidanan..."></textarea></div>
+                <div class="form-group"><label>P — Penatalaksanaan & Edukasi</label><textarea id="soapP" placeholder="Edukasi, terapi, jadwal kontrol..."></textarea></div>
+              </div>
+
+              <div style="font-weight:800;margin:12px 0 8px;color:var(--slate-800);">4. Obat / Vitamin / Alkon / Vaksin (Potong Stok Otomatis)</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <select id="rxSelect" style="flex:1;min-width:220px;"></select>
+                <input type="number" id="rxQty" value="1" min="1" style="width:90px;" />
+                <button type="button" class="btn btn-teal" onclick="addRxItem()">+ Tambah</button>
+              </div>
+              <div id="rxContainer" style="margin-bottom:14px;"></div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid var(--slate-200);">
+                <div>
+                  <div style="font-size:0.85em;color:var(--slate-500);font-weight:700;">Total Estimasi Kasir</div>
+                  <div style="font-size:1.45em;font-weight:800;color:var(--rose-700);" id="emrGrandTotal">Rp 50.000</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline" onclick="resetEMR()">Reset</button>
+                  <button type="submit" class="btn btn-primary">Simpan EMR & Kirim ke Kasir</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. DATA PASIEN -->
+        <section class="page-section" id="page-pasien">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Database Pasien PMB Kartika</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="patientSearch" placeholder="Cari nama / No. RM / HP..." style="width:230px;" oninput="renderPatients()" />
+                <button class="btn btn-primary" onclick="openPatientModal()">+ Pasien Baru</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. RM</th>
+                    <th>Nama Pasien</th>
+                    <th>Umur / Suami</th>
+                    <th>HP / WA</th>
+                    <th>Gol. Darah & Alergi</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="patientsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. JADWAL & PENGINGAT WA -->
+        <section class="page-section" id="page-jadwal">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Jadwal HPL, Suntik KB, Imunisasi & Kontrol</div>
+              <div class="tabs" style="margin:0;">
+                <button class="tab-btn active" data-rem="ALL" onclick="setReminderFilter('ALL', this)">Semua</button>
+                <button class="tab-btn" data-rem="HPL" onclick="setReminderFilter('HPL', this)">HPL</button>
+                <button class="tab-btn" data-rem="KB" onclick="setReminderFilter('KB', this)">KB Ulang</button>
+                <button class="tab-btn" data-rem="Imunisasi" onclick="setReminderFilter('Imunisasi', this)">Imunisasi</button>
+                <button class="tab-btn" data-rem="Kontrol" onclick="setReminderFilter('Kontrol', this)">Kontrol</button>
+              </div>
+            </div>
+            <div id="remindersList"></div>
+          </div>
+        </section>
+
+        <!-- 6. INVENTARIS -->
+        <section class="page-section" id="page-inventaris">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Stok Obat, Vitamin Hamil, Alkon KB & Vaksin</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="invFilterCat" style="width:185px;" onchange="renderInventory()">
+                  <option value="ALL">Semua Kategori</option>
+                  <option value="LOW">Hanya Stok Menipis (≤5)</option>
+                  <option value="Vitamin Hamil">Vitamin Hamil / Fe</option>
+                  <option value="Alkon KB">Alkon KB</option>
+                  <option value="Vaksin">Vaksin Imunisasi</option>
+                  <option value="Obat Umum">Obat Umum</option>
+                  <option value="BHP">BHP / Alat Habis Pakai</option>
+                </select>
+                <button class="btn btn-primary" onclick="openInvModal()">+ Tambah Item</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Item</th>
+                    <th>Kategori</th>
+                    <th>Stok</th>
+                    <th>Harga</th>
+                    <th>Kedaluwarsa</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. KASIR -->
+        <section class="page-section" id="page-kasir">
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Tagihan Belum Lunas</div>
+                <button class="btn btn-soft btn-sm" onclick="openQuickSaleModal()">+ Transaksi Langsung</button>
+              </div>
+              <div id="unpaidBillsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Riwayat Lunas & Kwitansi</div>
+              </div>
+              <div id="paidBillsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SYNC CLOUD, LAPORAN & PENGATURAN -->
+        <section class="page-section" id="page-pengaturan">
+          <!-- Real-Time Cloud Sync Card -->
+          <div class="card" style="border-color:var(--rose-200);background:linear-gradient(135deg,#ffffff 0%,#fff9fa 100%);">
+            <div class="card-header">
+              <div class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rose-600)" stroke-width="2.2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                Sinkronisasi Cloud Real-Time (HP ↔ Laptop)
+              </div>
+              <span class="badge badge-teal" id="cloudStatusBadge">Mode Lokal (Offline)</span>
+            </div>
+
+            <div class="alert alert-info">
+              <div>
+                <strong>Otomatis Offline & Online:</strong> Aplikasi tetap berjalan 100% saat tanpa sinyal. Jika Anda menghubungkan <b>Firebase Realtime Database (Gratis)</b> di bawah ini, data antara HP dan Laptop akan <b>otomatis tersinkronisasi</b> setiap kali terhubung internet!
+              </div>
+            </div>
+
+            <form onsubmit="saveCloudConfig(event)">
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label>URL Firebase Realtime Database</label>
+                  <input type="url" id="cloudDbUrl" placeholder="https://pmb-kartika-default-rtdb.asia-southeast1.firebasedatabase.app" />
+                </div>
+                <div class="form-group">
+                  <label>Kode Ruang / PIN Klinik (Sama di HP & Laptop)</label>
+                  <input type="text" id="cloudRoomKey" placeholder="kartika_2026" />
+                </div>
+                <div class="form-group">
+                  <label>Status Sinkronisasi</label>
+                  <select id="cloudEnabled">
+                    <option value="false">Nonaktif (Lokal Saja)</option>
+                    <option value="true">Aktif (Auto Sync Real-Time)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="submit" class="btn btn-primary">Simpan & Aktifkan Sync</button>
+                <button type="button" class="btn btn-teal" onclick="syncNowManual()">Sinkronkan Sekarang</button>
+                <button type="button" class="btn btn-outline" onclick="openFirebaseGuideModal()">Panduan Setup Firebase (Gratis 2 Menit)</button>
+                <span id="lastSyncText" style="font-size:12px;color:var(--slate-500);margin-left:auto;"></span>
+              </div>
+            </form>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Ringkasan Laporan & Export CSV</div>
+              </div>
+              <div id="reportSummary"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <button class="btn btn-teal btn-sm" onclick="exportCSV('patients')">Export Pasien (CSV)</button>
+                <button class="btn btn-teal btn-sm" onclick="exportCSV('records')">Export Rekam Medis (CSV)</button>
+                <button class="btn btn-teal btn-sm" onclick="exportCSV('bills')">Export Transaksi (CSV)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Backup Manual (File JSON) & Reset</div>
+              </div>
+              <p style="color:var(--slate-600);margin-bottom:12px;">Simpan cadangan file JSON secara berkala untuk keamanan ganda atau pindah data tanpa cloud.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                <button class="btn btn-primary btn-sm" onclick="exportBackupJSON()">Download Backup (JSON)</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                  Restore Backup (JSON)
+                  <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+                </label>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--slate-200);margin:12px 0;" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="loadSampleDataConfirm()">Muat Data Contoh</button>
+                <button class="btn btn-danger btn-sm" onclick="clearAllDataConfirm()">Kosongkan Data (Mulai Asli)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Profil Praktek Mandiri Bidan (Kop Kwitansi)</div>
+            </div>
+            <form onsubmit="saveSettings(event)">
+              <div class="grid grid-2">
+                <div class="form-group"><label>Nama Klinik / PMB</label><input type="text" id="setClinicName" required /></div>
+                <div class="form-group"><label>Nama Bidan & Gelar</label><input type="text" id="setBidanName" required /></div>
+                <div class="form-group"><label>Nomor SIPB</label><input type="text" id="setSipb" /></div>
+                <div class="form-group"><label>No. Telepon / WhatsApp PMB</label><input type="text" id="setPhone" /></div>
+              </div>
+              <div class="form-group"><label>Alamat Lengkap Praktek</label><textarea id="setAddress" rows="2"></textarea></div>
+              <button type="submit" class="btn btn-primary">Simpan Profil PMB</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Quick Add Button -->
+  <button class="fab" onclick="openQuickActionSheet()" title="Aksi Cepat (+)" aria-label="Aksi Cepat">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Navigasi Mobile">
+    <div class="mobile-nav-grid">
+      <button class="mobile-nav-btn active" data-page="beranda" onclick="goPage('beranda')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Beranda
+      </button>
+      <button class="mobile-nav-btn" data-page="antrean" onclick="goPage('antrean')">
+        <span class="mobile-dot" id="mobQueueDot">0</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Antrean
+      </button>
+      <button class="mobile-nav-btn" data-page="periksa" onclick="goPage('periksa')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Periksa
+      </button>
+      <button class="mobile-nav-btn" data-page="kasir" onclick="goPage('kasir')">
+        <span class="mobile-dot" id="mobCashierDot">0</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Kasir
+      </button>
+      <button class="mobile-nav-btn" onclick="openMobileMenuSheet()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Menu
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Interactive Menu Sheet -->
+  <div class="sheet-backdrop" id="menuSheetBackdrop" onclick="if(event.target===this) closeMenuSheet()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img id="sheetLogoImg" src="./assets/logo.png" alt="Logo" style="width:40px;height:40px;border-radius:10px;border:1px solid var(--rose-200);object-fit:contain;background:#fff;padding:2px;" />
+          <div>
+            <div style="font-weight:800;font-size:15px;">Semua Menu PMB Kartika</div>
+            <div style="font-size:12px;color:var(--slate-500);">Pilih layanan cepat</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeMenuSheet()">Tutup</button>
+      </div>
+      <div class="sheet-grid">
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('beranda')"><div class="quick-icon qi-rose">🏠</div><div class="quick-label">Beranda</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('antrean')"><div class="quick-icon qi-gold">📋</div><div class="quick-label">Antrean</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('periksa')"><div class="quick-icon qi-teal">🩺</div><div class="quick-label">Periksa EMR</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('pasien')"><div class="quick-icon qi-blue">👩</div><div class="quick-label">Data Pasien</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('jadwal')"><div class="quick-icon qi-green">💬</div><div class="quick-label">Jadwal & WA</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('inventaris')"><div class="quick-icon qi-purple">💊</div><div class="quick-label">Obat & Alkon</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('kasir')"><div class="quick-icon qi-rose">🧾</div><div class="quick-label">Kasir</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();goPage('pengaturan')"><div class="quick-icon qi-teal">☁️</div><div class="quick-label">Sync & Backup</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();triggerInstallApp()"><div class="quick-icon qi-gold">📲</div><div class="quick-label">Install App</div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size:1.1em;font-weight:800;">Modal</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Tutup</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- Print Area -->
+  <div id="printArea"></div>
+
+  <script>
+    const LOGO_FALLBACK = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEAAQADASIAAhEBAxEB/8QAHAABAQADAQEBAQAAAAAAAAAAAAUDBAYCAQcI/8QASxAAAQQBAQUFBQUDBwkJAQAAAQACAwQRBQYSITFBExRRYXEiMoGRoRVCUmKxB3LBFiMkU4KS0SUzNENjc6KywjU2RFVkdIOT4fD/xAAaAQEAAwEBAQAAAAAAAAAAAAAAAQIEAwUG/8QANxEAAQMCAwUHAwMEAgMAAAAAAQACEQMhBDFRBRJBYXEigZGhscHwEzLRFOHxBiMzUiRCYqLC/9oADAMBAAIRAxEAPwD+/kRERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERYZ3S4EcGO0d94jIaPE/4IpAlYrmo16Rax+/JM8ZZBE3fe/wBB4eZ4ea0XP2kt8YYqWnRn+uzPJ8mkNHzKo1qcNUOcwF0j+Mkr+LnnzP8ADkFsKsE5rsKjWfaJOp/GXjKh/Zm0Wc/ynGfDuTMfrn6r4TtXT4407VGD7rQ6tIfTJc0/RXUUbg4E+Kt+qcfua0joB6QfNS9P16ndtdylZLTvAZNWy3ceR4t6OHmCVUWlqWl0tVq9hci3t07zJGndfG7o5rhxB9FP0/ULdDUW6LrUm/K7PdbmMCyB90+Eg6jrzHVN4tMOUmmyq0upWIzHuNemY53IuoiK6yoiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiItXUL0Om6dJdsZ7OPGceZx/FYNR13TdJe1t+Z8RdxbiJzgfiBhcttFtLpmr0WUaUzngkufvRlgIAOBx8z9F5G09r0cJRfDxvgWEiZ4WW3CYKpWe2WndPGOC7kEEAg5B6hfVx+ibW1K+zNUag2ftI2bhcG8HAcAc58MLotM1SHVqneq8M7IT7r5W7u/5jjxHmu2D2phsWGim8FxExxHVc6+Eq0Z3hYGJWzZswVKklmzK2OKNu857uQC1K0080btQuZqQAbzInndLW/ikPQ+XTrx5aLz9s7UOrnjR01zXPHSWwRkA+IYMH1I8FjljO0mrSQScdIqSbj2dLUo5g+LG+HV3otheeC6NoBo7VrSToDkBzPyLrIzVdS1l3+Q4WQ1OX2haaSH/wC7ZwLh+Y4HqtqLRQfavajeuPPPemMbfg1mB+qphoa0NaAABgALGyzE6Ywl27KOO47gSPEeIVt3/a65mucqQ3R595z9ByXmCpXrf5mPd+JP6rOiK6zkkmSi1NS06tqunvqWmktJDmuacOY4cnNPQg8ittFBE2KlriwhzTBCgVdXn0uwzTNontY8ndgv43YrA6Ankx/iDwPRXwQRkFY54ILNd8FiJksTxhzHtDg4eYKjfyabV46Nql7Th0iY8SxD+w/OPhhU7TeYWgmlVuey7y8rjpB7sldRQt3ayr7sumaiwdHNdXefiN4L6zaSKCZsGtUp9Kkcd1r5sOhcfASN4fPCn6g42UfpXn/GQ7ob+GfkriICCMg5BRXWZEREREREREREREREREREREREREReXvZHE6SRwaxoLnOPIAdUJi5RY7NWvcrOgtQtljdza4L8t1qmyLXbVKnh1eBwAc5u8/ex7oPqcL9Xzlm83ByMjzUbSdAipTPu2i2e5I90jn44MJOTu/4r53buyjtA02UwAZu7Qac5nyXp7Pxgw285x6DmuK2Yo6dqesVzfBmY0HdhcfZDxxGR1HA8F+lzSR1qj5XYDI2Fxx0AGVJvbO1ptQbqdIirda4OL2j2ZMdHD+I4rb1sOdsxqAHvGrIBjx3CumxNnv2fTfReAbyCOI58x72TGYhuLqscDY2jRSdMNij+z8W2jN220z58ZZnZbn0Lmj4K5p9KLTtMgpQ+5EwNyebj1J8ycn4rWEG9oVQRjIiYx4A/K3I+uFvwyNlrRytOWuaHA+RC9pjYjos2Iql+8dST+PC69rDZqV7cXZ2ImyN5jPMHxB5g+YWZF0zWYEgyFIk0vUof+ztcnjb/AFdqMTt+Zw76lYt7a6LnHo1kDqHSRE/RyuIqbg4FdxiTk4A93uIKh/aG0rPf2eryecV4f9TQn27qEP8ApezOpsHjCY5h/wALs/RXETdP+3op+vTOdMeLvypFbabRrE4rut92nPAQ2mOhefQOAz8FXWG1Uq3a5gt14p4jzZK0OHyKhyadf0AGzojpLNNvGTTZHFxA6mFx4g/lPA+SiXNzupDKVWzDunnl42jvEc10S8SwxTwuhmjZJG8Ycx4yHDwIWKjdrajp8V2pIJIZBlp5fAjoRyIWwr2IWcgsMGxC56ix2g6/Ho4e52nW2udUDjkwPbxdFn8JHEeGCF0Kh7RcJ9FePeGpRgH1a8H6K4OSqy0haMQd8MqHMi/Mg5+Ed90REV1lRERERERERERERERERERERR9pLTItnrEYkbvygRAZ4+0cH6ZW3qWl1NVqd3tscW9HNcWlp8ivzfXtBj0O9FAzMz5cuhfGd1zcH72fX4r57+oMdiMLQdu05aRG9OU2yj3Xp7Nw9KtUEugi8RnHOV12zGvVH7PMgvW4o5qxMB7R4BcB7p+WPkrlTU6F6V8dOyyZzBl25x3fUr8t0yq/ULMdPvfd4nzbs0jB7XE/xPBfqen6fU0ygynSiEcTeg5k9ST1Pms39ObRxWMpgOA3WWJ4nz8/g67Uw1Gg4kTJvyC2l5kjbLC+J4y1wLSPIr0i+qXjgwtKnJHWp1qc0jWzNjDd0nid3hn04c1pw3Y9IsijceGVJHZqWSfY48ezJ6EdPEY6ha8we+xrtEHdvWIy6uTw32dmGgN9Hb2fDOeq26Ete7Uk061C1zQxruxlbnejdxGQfA5afNq5TNgtxYGgudcGJ7+I8Y8e6tkYRQ/5LUYjijc1Kiz+rrWnNYPRpyB8E/ktSk4W7uqW2/hmuPx8gQrS7TzXL6dDPfPhf1jzWxqGoxVMizrFGiP9oQXfUj9FFl1zQ3DMu2VkAfejDGtHxEf8Var6LoOnFgg02nE9xw1wjBc4+p4lUXxRSwuikjY+NwwWOGQR4YVS1x+H9l1ZVo0+BPgPZ3qufqRm9GX6LthNPjmH9lOB6jdBHzCyO1fU9IP+Xqsb6vLv9QEsZ5yMPFo8wSPRac2zVGvqLIGNdBHJnulqE7stWQDO4HdWEZIByBgjkRinpGoWJ5LGk6qGd/rAb5aMNnYfdkaPA8QR0IIVGzkbHyXeruEbzRvN6AEDWR4XyPAi6rRyMlibJG9r2OG81zTkEeIK9LnY2HZnVY4WcNHtv3WN6VJSeAHgxx+R8iuiXZrpzzWCtS3CC0y05H5xHH8Ln4W/Y+2LqzfZp6oHSsb0ZO0e0B+832vVp8V0Ci7UQyO0B12Bu9PRe25GB13Dkj4t3h8VWgmjsVo54nb0cjQ9pHUEZChtiWrpX7bG1eOR6j9o8Co+u+3rGgwnkbxf/dieVcHJQtpT3Zmnaofcp3GPlPgxwMbj8N8H4K6OSN+4qK16VMjK475n0IRERXWZERERERERERERERERERERFzV7Q5tY2qfYs70dOGNsTTyMnU48Bxxlfa2tEbe2NPkf/Mys3Igej2DJ+YJ/uroTLG1wa6RoJ4YJC8p36fadPdddrXEEaluvLI+C2D6uEdIzI9fkLn9Q2QpTP7zphFGyB90ZY/8Aeb/EcfVXqpnNOPvLWtm3RvhpyM9cFZUWqhgaNCo6pSbul2cZHu1XGpiH1GhrzMIpN3aCpVuGjXinv3QMmvVbvOZ+8eTfiV41u5adYr6NpsnZ3LWS6YDPYRD3n48eIA8z5Le07TaelUW1acQYwcXE8XPd1c48yT4laCSTDVdrGU2h9S85D3PLlmeXGRO7X9RYBNs7pzWtOWi1b3nA+I3WHB9Ctey3XgIpmaKyG1Wz2UteyJWPB5seHbrt04HLJBAPRdUig054+iu3F7uTB/7flTNL1utqRMDmSVbrADLTnG7Izzx1HmOC19Y1meG7Fo+kRNsalMN72vcgZ/WPx08B1W7qOkUNUjaLcPtsOY5mEskjPi1w4hTa9q9o2pRUNWlFqtYcI698tDXb3SOXHDJ6OHPlzUOLhY+KtTbScd9gkj/qfY8QNLHqt+GrHplOW7anfZsMjLpLEvMgDJAHJrfIfVUGuD2Bw5EZUfUNJvX73ZOvkaa/Dpa+6MuP4d7nunhkevTgrDQGtDRyHBXbpCz1YIDt6SfLl/FlguR9pXGBlzZGOHqHBStoon1O76/VYXTUie0Y3nLC732+ZHBw82+auqdqM2b9Ck0+1LKZHD8jAST8y0fFQ8SFbDPLXiOfhF/JZpoqer6O6J+7NVsx8wfeaRwI/ULW0SzO+m+ldfvW6buxld+Phlr/AO03B9c+Ci7L3n0dUubO2m7kTLEopO6FoO8Y/UBwIHgfJXLkfddUi1NnBpb2FgeLM+y7+yT8nHwVWu3gHeK71aRpE0DcG7T81FjzjRUXNa9hY4AgjBB6qHsy81q1jQpXHtdOk7NueboTxjd8uHq0q6ous0rUVyHXNLj7S3A0slgBx3iLOSz94Hi3zyOqs+0OC40CHA0nGJy6jLxuO+eCq2K8NupLWsRiSKVpY9h5EEYIUTSrk2lW2bP6rISRwpWn8rDByaT/AFjRwI6jj4qtp2o1NUoMt05d+N3AgjDmkc2uHQjqF9v6fU1Oi+pdhEsTuODwII5EHmCOhCET2mox25NKqLeYOv5HHwI2UXOi3qez3sal2uoaaPdusbvSwj/atHvD8w+I6q9XsQWqzLFaZksTxvNew5Dh5FS1wNuKpVoOYN7Np4jL+eRusiIisuKIiIiIiIiIiIiLmNf0TUpGyW6Gs3GNALnQGctbjrukcvQrp1o6xFZn0OzXqN3ppWdm3jjG9wJ+AJWHaOHZXoODgbAmxIPdC0YWq6nUBEd+S/J4pHvsRvaZJMlzojPwLiefXJXfbLaBDDWi1a3K2zblbvNOPZhHg0ePiVmh2O0r7KFa2wyzcD2zTuuYfy+A/Xqt/RdPtaZXkpzztnia7eikxh2DzDh4+Y55Xy+xNg1sJiG1cSwGRrO6ef5vdetj9osrUy2kY9wqaInRfbLwVC0gd62m1rUHcdyVlOPPRrGBx+bnlXVD0A9nqWuVne+2+ZMeT42EH9VcVKeS04v/ACdw9AiIvhIa0kkADiSVdZl9WhrVNl/QLdV/AujJa7q1w4tcPMEArYq3ad2MyU7UNhjTul0Tw8A+HBfbUUk1KWGJ4Y57S0OIzu54ZUGCF0YXU6gORBUvSdcdZqVvtCq+nJNAJmPkc3ckGASQQeB45weh9VVhsw2M9k7eGMg9CPEeXmornwV7VXQrNeOaI4jhDhiQANOHDoQAMEggjhwWd9PUqEz7VCY3d8jtILTg1xAHDdeBwx4EY4niFRriBqtNWmxxkdmbjT9u9VnvZHG573BrWjJcTgAeK57SLsN7V5NZsvMQsjsKDJAW70QOd4E8MvPHHPAavc9PVteIr6lAyhp2cywNl7SSx+UkcGs8cZJ5cFZsVK1mi6pPCx8Dm7pjI4Y/h/BLuMhQNyi0tcZJzi8D0JPpabmIOsaXHJqxL5HQMuFhjsM517TBhjx+832fPdA6rd0rVTbdJpeqRMh1KJuJYfuyt5dozxafpyK0dAtjUGans/qRNl1GUw78h4yxZO6SfxDGCfEA81tz6XFfAo6g6Qzwfzla7Gd2Vo5ZDh94cj0PDhxwqNv2mrRVhv8AZrcIg8uBHKIkdDqrEbOziawEkNGAT4L2oLZdptMG5NWi1iEcpYXCGbH5mH2SfQj0Xr+VNKPhdpanS8e2qPI+bQR9V0+oONllOEqG7O10v5Z+IXu9okgvO1PRbAp3nf5wOGYrGOkjR1/MOI80p6/GbbdP1au7TrzuDY5DmOX/AHb+TvTgfJZa20mg237kGrVC8/cdIGu+RwVuW6dPUabq1yvHPC/mx4yD5/8A6oAm7Cruc4QzEtPI5Efkcj3ELYUCzo9nTbL9R2dDWOcd6eg47sU/iW/gf5jgevivBh1XZ726pm1TTB71d53p4B+Rx98D8J4+BKtUr1XUaTLdOZs0Lxlrm/p5HySzrGxUQ6h22HeafA8iOB/kHisemanX1WiLNfebglkkbxh8Txza4dCFuLn9SZ9j7Q19Zh9mC09ta60ciTwjk9QcNJ8D5LoFLScjmuVem0Q9n2ny1Hd6QiIiuuCIiIiIiIiLWv3YtO02W7Pns4hvOxzX27ZNOm+wK01jd/1cIBcfQEhcRrW1kWp0O5t0+zDGXjfkkxwx0IGeuF5O1dq0sDSdLofBgangtmDwb8Q8QOzN13zXNewPaQWkZBHUL6uA0nay5W0inpkdMW7WOzjY1xLnAcsjHDAxxyu4qG06ox11sTJiMubESQ3yyeavs7atHHtmlOV7GAdJ1UYrBvw5h/d+VnREXprIoFx32TthDqDvZqagxtWZ3RkrSTGT6glvruq+sFynW1ChLTtxCWGVu69h6haFL7Q0xoqXXOuVm8I7Y4vDfCQdSPxDn1AVB2TyWlxFVgP/AGFuo4d4yjSI4qspW0tae3sper1mufI6P3G83gEEtHqAR8VQr2q9qLtK0zJWfiYcgrTta1UrWTWjZPbsN4uhqxmRzf3ujfiQpdBbcqtAPbUBaLgz4arDpNKs27LqdJ0ArWIY2RsgZuDDckF3mN7HwVdQ/tp1Xekl2c1SFjjvOeyJj/iQxxP0VKhqVHU6veKFlk7AcHd5tPgQeIPkVDC3IK+Ip1CfqOFtc/MLS15rSyg5gIsi5EIXDoc+1k+BZvhV+in2YJ71yASRiKvDIJiXEFz3DkAByGeOfLCwvl1HU3lunzCnUBx3osD3y/uA8APzHOegxxSYJKjd3mNbOWZ0n5kOarZUjUNoKdWTulU9+vu4R1K53nE/mxwY3xJXg7MadN/p8128f/U2Xkf3QQ36KhU0+lp9cxafUgrNP3Y2BoJ88c07R5IPoMuSXcsh4yT5DqoGgafLU2ns9tI2SZlVveXt5OmkkfIQPIAj4YXRvZvXY3D7rXZ+OP8AD6LzUqMqRvAcXySPMkkh5vcev0AA6ABbCMbuiFGJrmrU30JAGTyUF2s3dTndBs7XikiYd19+xnsQeoYBxkPpgea86m6TWtZOgwvcypE0SX5GHBcD7sIPTPM+XDqrsUUUEDIYY2xxsAa1jRgNA6AKJLjAyVg1tFoc4S43jgBqdZ4DKM5lc/Y2ZuahEW6lrss5P3W1YQz5Oa4/VRpdD2m2Zzb0S93ys3i+qWY4eTM4P9nB8iu8RVdRab8V1pbSqs7JALdIEeQUXZ/aOrrtbAb2NprQ58JOcjlvNP3m54Z6HgcFebNYaLqh1aoN2rO4C7CPdBPATAdCOG94jj0UfXNJfS2kgtac4QSW3uML+TY7IGcH8kjQWuHiAea6TTrsGt6EywYsNlaWSwv5sd7rmH0OQoaSey7MLpWYynFaj9jsxpy8jHMdCcG1EQm2M1Np5trveD4Fo3gfmAqVWUzUYZjzexrvmMqHrr5Yf2fWYSS6Z8Iqt8XOcRGP1V6GMQ144hyY0NHwGFcfceg91meIoAf+R9AvaIi6LKiIiIiIiIi4XaegdS2uhp04cvEQdJueyHEngX+QA6+K7pY2QQxzSTMja2SQgvcBxdgYGV5209njHUhRcYEgnWBotWExJw7zUGcLh9FqXNm9oYotRgaGS/zLbTBljweQz0OQOBXeLXr2a96F7oiHtbI6NwI5OacELYVdl4FmDpllJ0sJkcp58QmLxDq7954h3FERauoTvr0sxECR72xMJ5AucGg/DOfgvSJi6zNaXEAKdrGtvr6hX0XTDFJqdk+yH8WwsAJL348gcDqoM5nvhsEWo3NV7SUQCWQCKqXcc4a0AyBoDiRkt4YJK92dLmi0rU9Rja/txBbeZCfa3vcbx8Qxp+LieqvVIIO+6dDA0CCtT3mAchvYa36B3zWc7zzdewDTw7AadyJk8x5xlEHWVNq03RbS2KemzTtayu2KzYe8uc6Qne3uPDeDeWBgb44YGF0lWpXp1hBWiEbBxwOp6knqT4lTNmsSadZtn37Fyd5PpIWj6NCsrrTAiVhxdRxeWE5WPMj5bRFE1fS5WT/bWjtDNRiHtMHBtpg5xv8AE+B5g+StorOaHCCuFKq6k7eH88itOrZr6vo0dmB57GwzPgQDzB8DzBW20Na0NaAABgAdFz9WB1TXr+ldu+CtMe/RbnA4PCRoPQB2HcOPtr3O1sMxbT1W7XedzAkPbR+3ndyH5OMtI4EKoeYuu76DS6Gm2Y6HX06q8i56tY2h1GjV1CJ1avHK1r+x3N/2SMkkkjiegHlkr3pmsXO/zU9UiLWtcBHY3N0ZJwGuxlocTywT8Dzn6gUHCOAMEEjMK8sNy1FS0+e5McRwxukcfIDJWZQtqf57Sq+mD/x1qKuf3c7z/wDhaVLzAJXOhTFSo1py49OKy7NVZYNCZYsj+l3HG1OfzP44+Aw34KwvgGBhfVLRuiFWrUNR5eeKIiKVzUPawbuzwsj369mCVp8CJW/wJX3TY+5bWapTbwinDLrG+DnZY/6tB+K+bU/zum1KI961dhix5B4e76NKy2Xsr7Sd6cCd2mWkN5uJkG6B5k5C4n756e69Gmf+OGa73/zHmCvN9nf9oaVBozFVPfJvUZEbfnl39lWVp6dUfXhfLPg2Z3dpM4eOMBo8gAAPTzW4ujRxKyVXAw0ZD4fmkIiIrLiiIiIiIiIiga3rWraW5zotJjlr9JzMcD94bvD9FfU3Xqti9octKq0F85EZJOA1pPtE+WAVi2i2qcO40XEOAkQAZ5XBzWjDFgqD6gBHNcLoeu6nWnmg0+BtiS1IC2IjI38e0c5wB5+S/RKTbjabe/SRPnPF3ZNIaPIZ/Vc7/JDub4bmm23C1HgubJ7kmPT3fqupaSWgkYOOXgvJ/p/BYrCtLMUTbK8iD7znPcte0q9GqQ6iBfPX+F9U3Xt9mhTWIxl1ctsAeO44OP0BVJeZGNkidG8bzXDdIPUFfRESIXn03bjw7ReQIp65wGujkbnhycCFp6bWFcPaCXNjayu0nqGNx+pKw7NyPk2XrRvd7cIdXceuY3Fn/SqL3RU6TpHndiiYXOJ6ADJKgQQHLo8Gm51IXvHgVJ2a9mpfrdIL87B6F2+P+ZW1G2YikGgi7O3dlvSPuOb+HfOWj4N3QrKin9oU4uPrO6/ysEk3Z3YIzykDh8QM/oCs61NSry2KWazg2xE4SxF3LeHQ+R4g+RX3T78Oo0hPEC1wJZJE7g6N45tcOhH/AOqZvC5lks3h3/PmS86jplfUoWtmMkb2ZLJonbr2ZGDg+Y4Ecior9Gu3b09S9eZ2WY3F8Ue6+VjQQG5zhvEuzgdeGOnTLzuN7XtMe1jdUOYCulLEvpiAf2WtT06HT4XRVHzNjIAax8heGY8N4kgeWcKNbg1jUZCInsdVsARPG9gQFknFwHMkgH448Fet2YqdGa3O7EcTC9x8gMrBpEUsOiVmTgiUsDpAejjxP1JUFoPZVqdVzZqm5nj84WW6oV3+lbeabXHKrBLad6nEbf1erqhaT/StqdZv82sfHTYfJjd53/E8/JS/gFGHsHv0B87e6uoiK6zIiKbrepO03Tga8YmuTuENaH8ch5Z8hxJPgCoJAElXp0zUcGNzK02n7U24L28a+lsLc9DPIOP91n/Mqja2/qT7MgyGgNYPTPH6lYtH01ul6THV7Qyy5L5pTzkkccucfU/wW+qtbaSu1eqC7dZkBA/PeZPeiIiusyIiIiIiIiIiIiIiIi1b+oVtNq94tGRsY4FzY3Px64HBcqzbCrHtJYnc+U0XRADLcFrm9cHx3j8guzdgsORkY5c8riYdj7pj+0myxxXO0MorvGW88gE9COmOAXz22TjxUp/pLgXy0tczBmbDNelgf026763T5blmuvpWu+022e7zQNfxa2YbrseJHRbCxCYR1GzWcQ5A3g4+6Twxn1Kyr3aZ7IBMn5wXnuzkCyiaEex1DWKDj7UVwygflkaHj6l3yVLUavftItUt7d7eF8W94bwIz9VJ1R32PtDBrbuFSZgq23dI+OY5D5AktJ/MPBXwQRkI3ItK01yd5tZvGPEZ+d+hCk7PXxb0dkEjeyt1QILMJ5xvaMfI8weoKrKRqulTSWm6tpT2Q6lE3d9r3J2f1b/LwPMFeqV8azUcYLE9GzEdyeAtaXxO8CCD8DyIRpI7JUVaYqf3WZHPl+2h7s1VUm/pcxufaWk2GVbxAa8PGY5wOQePLo4cR5jgvMmgGwc29Z1WZvVjZxE0/wBwNUybZ6iJSyhszDYPIz3p3AfDO84/IKHknh87l0oNptNn36CO+SPRbzdpYap7LXas2lyjhvyAvhd+7IOHzwVnk2n2eji3zrVJwPIMlDifQDiVNrQazpDsjRYJa596OjbccD/dyAA/AhUa1unMc0KIjs9Y54HQkep3VVrnZT5LpUo0h2g0kcnCPeO8la7TZ2htRufXlraVE4SYmbuvtOBy32TxawHB48TgcMc76g29SuVZI2axp4hqSPEfeqtlzhG4nA3+DSATwzx5pefd0Bv2g21La05pHeIZjvPiaTgvY7mQOZBzwzgqwcBJXN9J1TdaIGgzB7xx6xwyEKzZnjq05bMpxHEwvcfAAZKl7LQSRbL15ZxiazvWpPHekJf/ABA+Cx7Tv7zplfSYne3qMzYOH9X70h/ug/NXGhrWBrQAAMADorZv6LkexQA/2M9wt6k+C+oiK6zLzI9kUTpJHBrGguc5xwAB1UjTq772pHXLbCMtLKcThxjjPNxHRzuB8hgeK3LUPfZm1nj+jtIdKPxno306n4DqVuqpEldmv3GkDM+n7+nUoiIrLiiIiIiIiIiIiIiIiIiIiIiIiIuL2wv6tXrOqTxVhUmPsPjLi8448fDHNVdm7uq6lV73clhEAG4xrG+08j7zjnh6KnZ02tbvw2bLe0MIIYx3ugnGTjqeC+1aFTTzKarBCyR285gOGg+IHReFS2diG452IdUJYbROmWXAEmy9B+JpHDikG9rX5yhbEsUc8D4Zo2yRvaWuY4ZDgeYIXPxyz7LOEFpz59FziOwfadU8Gv8AFng7pyPit6xrlWvr1eg+SLclY4mTeGGuHIH1Ad9FvxzVrkLuxlinj4tcWkOHmF6jK9Kq4tY7tNMe64s36TYe2Wn5I0PzJZWua9gexwc0jIIOQQpep6S6xZbqOnTCrqMTd1spGWyN/BIOrfqOYWr2M2zbzJVa+bSCcvgaN51T8zB1Z4t5jmOHBXIpY54WTQyNkjeA5r2nIcDyIK7fdYqCHUSH0zIPyCPUey0NM1Zl176liE1L8QzLWeckD8TT95p8R8cFUlpahpdbUY2drvxzRneiniO7JEfFp/hyPULTZqF3TP5rWWdpCPdvwt9n/wCRo4sPmMt9OSSW2chptq3pZ6fjXpn1zVlF4jljmibLFI2RjhlrmnII8ivausxEZqPtLGbWgSadGN6W25sLB4ZIJd8ACfgve0krYtktQDhvF8DomN6uc4brR6kkKoWNLw8tG8BgHwUXWGSgssu3ZZ2v3KVb7vakYD3eOBk+AAPVc3ixK14d8uY05Az6fgdLlRpO8SRalebK4DSKDqcEjT/rtwGR48xhrfgVntfbkGlzurS2q4klrMri3I2R4eZAHZIJ9kgtGCfHkrtXT6enbPijMWPrtjPbPmxh+eLnOz4kkn1WV9jTLGn94fYqyVWODu1L2ljS08DnlwOFQU9StBxY3hutkA6dPUye8qENasahr+mmpI6KpuvbOzxlMTnbh/cxx8ysez1nUO+aeLctprLNIyf0iYSiZ43TvNxxZgE8DzyPBdBXi0udgs1G1ZGiR0gkiwRvHg45HU5OVg0uHQGSvdpDaBeGhrjWLSQPDhyHBSGGQSfllDq9Pcc1rItHrme/nlwVIADkML6tSbVNMrTmGxqNWKRvNkkrWkfAlezfoin3s3K4r5x2vaDc+ecLrIWD6b7GDdbCLQ+29G/83o//AHt/xWcX6JnkhFyuZI27z2CQbzRzyR0Cbw1Umk8ZtK2EWuy/RkqOtx3K74G53pWyAtGPE8l7r2q1qLtatiKZmcb0bg4Z9QkhVLHC5Cyotevfo25HMq3K87m+82OQOI9cLYUgyoc0tMEIiIihERERERERERERF4lijmhdFNG2SNww5rhkEei9ooIBEFAYX59b2Uszancm0uq2KrE/dZEXbhk4e1un1zz9F3Gnsij0uBkNbu7AwYh3d3c8sLZReZgNk0cFUfUpZuzyjObaDhHRa8RjKldoa/h8uikGtJo87p6THPpPJdLWaMmMnm+MeHi34jjwNdF6ZErOyoWyOBXmOSOaJssT2vY4Za5pyCF6WvHX7CcuhIbG8kuj6A+I8M9R8fXYQKromynu0iBkrpqMklGRxy7sCA1x82H2T64z5rI06nEMSNr2B+JhMZ+RyPqtxFG6Bkrmq4/df5rmsLJnkfzleSPxJLSB8isMMBmvd+mHugshafutPN3qf0A81uEAjBCKYVQ6JhTdof8AupqX/tZP+Ur8eoy2rtevoEcrYoJp985OA9x4DPp+q/adTquvaNbpseGOmhdGHHkCRjK4mvsBYfsxLStyQx3WS9pXnYSRy4g9cH6cCs1em5zpGnwL3Nl4yjQollQwS6x0sRvdyp6uyvsl+zyaCqd2V7exa7qXu4E/AZPwXEbM2H6FtNp1mRzRBbbuuweQJxx9DgrqNV2b2o1nR6FS7PVLqpO+4POZegdy5gZHxXjUf2bQfZ7XaTYcy2CCe2dlp4ccYHA5VajHudvAZLrhMRhaVA0Kj7vmTEjQXz55HNRNrDRb+02w7UY5H1cR9oIvexuDksuyGns1TUr9Lu8x0WYE9nI7kQctOR94eKtu2Q1O3tRX1O/3aSJ8TY7EYcc8Gbpx455qhstoOq7PW7VSSaKfT5DvRuDiHNPmPMc/MIyifqSRaSpr7Rp/pBTpv7QawceGcaEHjpkuN0zQNNtftFuaLNG81Y3Pa0B2CMcuK9urx1P2jahWi3tyOCRo3jk47Hquro7MX6f7Q7OtOkhfWmL3AAkObnoQsNjZLUJNt7WqsmhNewx7eZ3mFzN3iOqCiQBbj+VDtosfUeXPkbgAzz7M+i/PKNm1NQj0OKVsUNmZrnknAceQB8h+uF+m24a+x37P7HdyBNubod1dI7gPlz+CkUv2fznZ21QvSQNsCQSV52EkA4wQeuD/AP3JZdS2b2p1XZynptuxVcazyS/fJMoxhpPDmBn1yopsexptePgV8XisLiazDvwwOJIvfjvd+V8ui5LZ+eTQte0zUXvAhnJa/B+7nBz9Cv2kEEZHJcDe/ZtWOlA6dO5lzgT2rssPiOA4LstJjuQ6LXhv7veI2Bjy05BxwyutBjmS05LBtbE0sUW1mGXXBkRxtqOMZ8FuIiLQvIREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREX/2Q==";
+    const STORAGE_KEY = 'pmb_kartika_v2_db';
+    const CLOUD_CFG_KEY = 'pmb_kartika_v2_cloud_cfg';
+    const DEVICE_ID_KEY = 'pmb_kartika_device_id';
+    const LARGE_TEXT_KEY = 'pmb_kartika_large_text';
+
+    let db = null;
+    let cloudCfg = { enabled: false, dbUrl: '', roomKey: 'kartika_main' };
+    let deviceId = localStorage.getItem(DEVICE_ID_KEY) || ('dev_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem(DEVICE_ID_KEY, deviceId);
+
+    let currentRx = [];
+    let currentRemFilter = 'ALL';
+    let deferredInstallPrompt = null;
+    let pendingSync = false;
+    let pushTimer = null;
+    let pollTimer = null;
+    let lastSyncISO = '';
+
+    const PAGE_TITLES = {
+      beranda: 'Beranda',
+      antrean: 'Antrean & Pendaftaran',
+      periksa: 'Pemeriksaan Kebidanan (EMR)',
+      pasien: 'Data Pasien',
+      jadwal: 'Jadwal & Pengingat WA',
+      inventaris: 'Obat, Alkon & Vaksin',
+      kasir: 'Kasir & Kwitansi',
+      pengaturan: 'Sync Cloud, Laporan & Backup'
+    };
+
+    // Ensure Logo loads offline even on file://
+    function applyLogoFallbacks() {
+      ['sidebarLogoImg', 'mobileLogoImg', 'heroLogoImg', 'sheetLogoImg'].forEach(id => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        img.onerror = () => { img.onerror = null; img.src = LOGO_FALLBACK; };
+        if (location.protocol === 'file:') img.src = LOGO_FALLBACK;
+      });
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function addDaysISO(iso, days) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function formatDateID(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function calcAge(dob) {
+      if (!dob) return '-';
+      const b = new Date(dob + 'T00:00:00');
+      if (isNaN(b.getTime())) return '-';
+      const now = new Date();
+      let age = now.getFullYear() - b.getFullYear();
+      const m = now.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+      return age >= 0 ? `${age} thn` : '-';
+    }
+
+    function calcHPLandUK(hpht) {
+      if (!hpht) return { hpl: '', ukText: '-', weeks: 0, pct: 0, trimester: '-' };
+      const d = new Date(hpht + 'T00:00:00');
+      if (isNaN(d.getTime())) return { hpl: '', ukText: '-', weeks: 0, pct: 0, trimester: '-' };
+      const hplDate = new Date(d);
+      hplDate.setDate(hplDate.getDate() + 280);
+      const hpl = `${hplDate.getFullYear()}-${String(hplDate.getMonth()+1).padStart(2,'0')}-${String(hplDate.getDate()).padStart(2,'0')}`;
+      const diffDays = Math.floor((new Date(todayISO() + 'T00:00:00') - d) / 86400000);
+      if (diffDays < 0) return { hpl, ukText: 'HPHT di masa depan', weeks: 0, pct: 0, trimester: '-' };
+      const weeks = Math.floor(diffDays / 7);
+      const days = diffDays % 7;
+      const pct = Math.min(100, Math.max(0, Math.round((diffDays / 280) * 100)));
+      const trimester = weeks < 13 ? 'Trimester 1' : weeks < 28 ? 'Trimester 2' : 'Trimester 3';
+      return { hpl, ukText: `${weeks} mgg ${days} hr`, weeks, pct, trimester };
+    }
+
+    function createDefaultData() {
+      const today = todayISO();
+      const hpht1 = addDaysISO(today, -196);
+      const hpl1 = calcHPLandUK(hpht1).hpl;
+      return {
+        _meta: { updatedAt: Date.now(), deviceId },
+        settings: {
+          clinicName: 'Praktek Mandiri Bidan Kartika',
+          bidanName: 'Bd. Kartika, S.Tr.Keb',
+          sipb: 'SIPB: 503/0412/PMB-KRT/2025',
+          address: 'Jl. Melati Indah No. 18, Kota Gorontalo',
+          phone: '081234567890'
+        },
+        patients: [
+          { id: 'P-001', rm: 'RM-001', name: 'Ny. Siti Rahmawati', dob: '1996-04-12', husband: 'Tn. Hendra Wijaya', phone: '081234560001', address: 'Jl. Kenanga No. 5', blood: 'O', allergy: 'Tidak ada' },
+          { id: 'P-002', rm: 'RM-002', name: 'Ny. Dewi Lestari', dob: '1993-09-23', husband: 'Tn. Agus Pratama', phone: '081234560002', address: 'Perum Asri Blok B2', blood: 'A', allergy: 'Amoxicillin' },
+          { id: 'P-003', rm: 'RM-003', name: 'By. Arka Putra (Ny. Rina)', dob: '2026-08-15', husband: 'Tn. Budi Santoso', phone: '081234560003', address: 'Jl. Mawar No. 12', blood: 'B', allergy: 'Tidak ada' }
+        ],
+        inventory: [
+          { id: 'I-001', name: 'Tablet Tambah Darah (Fe + Asam Folat)', category: 'Vitamin Hamil', stock: 45, unit: 'Strip', price: 15000, exp: '2027-08-01' },
+          { id: 'I-002', name: 'Kalsium Laktat (Kalk)', category: 'Vitamin Hamil', stock: 38, unit: 'Strip', price: 12000, exp: '2027-06-15' },
+          { id: 'I-003', name: 'Suntik KB 3 Bulan (Depo Progestin)', category: 'Alkon KB', stock: 20, unit: 'Vial', price: 35000, exp: '2027-10-01' },
+          { id: 'I-004', name: 'Suntik KB 1 Bulan (Cyclofem)', category: 'Alkon KB', stock: 14, unit: 'Vial', price: 30000, exp: '2027-09-01' },
+          { id: 'I-005', name: 'Pil KB Kombinasi', category: 'Alkon KB', stock: 25, unit: 'Strip', price: 15000, exp: '2027-11-01' },
+          { id: 'I-006', name: 'Vaksin DPT-HB-Hib (Pentabio)', category: 'Vaksin', stock: 4, unit: 'Dosis', price: 65000, exp: '2027-04-20' },
+          { id: 'I-007', name: 'Paracetamol 500mg', category: 'Obat Umum', stock: 50, unit: 'Strip', price: 8000, exp: '2027-12-01' },
+          { id: 'I-008', name: 'Kapsul Vitamin A 200.000 IU (Nifas)', category: 'Vitamin Hamil', stock: 3, unit: 'Kapsul', price: 10000, exp: '2027-05-01' }
+        ],
+        queues: [
+          { id: 'Q-1', number: 'A-001', date: today, patientId: 'P-001', service: 'ANC', note: 'Kontrol kehamilan trimester 3', status: 'Menunggu' },
+          { id: 'Q-2', number: 'A-002', date: today, patientId: 'P-002', service: 'KB', note: 'Suntik KB 3 bulan rutin', status: 'Menunggu' }
+        ],
+        records: [
+          {
+            id: 'R-001', date: addDaysISO(today, -28), patientId: 'P-001', service: 'ANC',
+            vitals: { sys: 115, dia: 75, bb: 60, tb: 158, suhu: 36.6, nadi: 80, lila: 25.5 },
+            riskFlags: [],
+            details: { hpht: hpht1, hpl: hpl1, uk: '24 mgg 0 hr', gpa: 'G2P1A0', tfu: '24', djj: '142', presentasi: 'Kepala', tt: 'TT3', fe: '30 tablet', nextDate: today },
+            soap: { s: 'Gerakan janin aktif, tidak ada keluhan', o: 'KU baik, konjungtiva merah muda', a: 'G2P1A0 hamil 24 minggu normal', p: 'Lanjut Fe & Kalk, kontrol 4 minggu lagi' },
+            rx: [{ itemId: 'I-001', name: 'Tablet Tambah Darah (Fe + Asam Folat)', qty: 1, price: 15000 }],
+            serviceFee: 50000
+          },
+          {
+            id: 'R-002', date: addDaysISO(today, -82), patientId: 'P-002', service: 'KB',
+            vitals: { sys: 120, dia: 80, bb: 55, tb: 155, suhu: 36.5, nadi: 78, lila: 26 },
+            riskFlags: [],
+            details: { kbType: 'Suntik 3 Bulan', nextDate: addDaysISO(today, 2) },
+            soap: { s: 'Akseptor lama KB suntik 3 bulan', o: 'TD normal, tidak ada keluhan', a: 'Akseptor KB suntik 3 bulan', p: 'Suntik IM Depo Progestin' },
+            rx: [{ itemId: 'I-003', name: 'Suntik KB 3 Bulan (Depo Progestin)', qty: 1, price: 35000 }],
+            serviceFee: 20000
+          },
+          {
+            id: 'R-003', date: addDaysISO(today, -25), patientId: 'P-003', service: 'Imunisasi',
+            vitals: { sys: '', dia: '', bb: 6.4, tb: 63, suhu: 36.7, nadi: 115, lila: '' },
+            riskFlags: [],
+            details: { babyName: 'By. Arka Putra', vaccine: 'DPT-HB-Hib 2 + Polio 3', babyPb: '63', nextDate: addDaysISO(today, 5) },
+            soap: { s: 'Bayi sehat, menyusu kuat', o: 'Suhu normal, tumbuh kembang baik', a: 'Imunisasi rutin bayi', p: 'Edukasi kompres hangat jika demam ringan' },
+            rx: [{ itemId: 'I-006', name: 'Vaksin DPT-HB-Hib (Pentabio)', qty: 1, price: 65000 }],
+            serviceFee: 25000
+          }
+        ],
+        bills: [
+          {
+            id: 'B-001', date: addDaysISO(today, -28), patientId: 'P-001', service: 'ANC',
+            items: [{ name: 'Jasa Pemeriksaan ANC', qty: 1, price: 50000 }, { name: 'Tablet Tambah Darah (Fe + Asam Folat)', qty: 1, price: 15000 }],
+            total: 65000, status: 'Lunas', method: 'Tunai', paidAmount: 100000, change: 35000
+          }
+        ]
+      };
+    }
+
+    function loadDB() {
+      try {
+        const rawCfg = localStorage.getItem(CLOUD_CFG_KEY);
+        if (rawCfg) cloudCfg = { ...cloudCfg, ...JSON.parse(rawCfg) };
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          db = JSON.parse(raw);
+          if (!db._meta) db._meta = { updatedAt: Date.now(), deviceId };
+        } else {
+          db = createDefaultData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+      } catch (e) {
+        db = createDefaultData();
+      }
+    }
+
+    function saveDB(triggerCloudPush = true) {
+      db._meta = { updatedAt: Date.now(), deviceId };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (triggerCloudPush && cloudCfg.enabled && cloudCfg.dbUrl) {
+        pendingSync = true;
+        scheduleCloudPush();
+      }
+      updateSyncUI();
+    }
+
+    // ============ REAL-TIME CLOUD SYNC ENGINE (FIREBASE RTDB REST) ============
+    function getCloudEndpoint() {
+      const base = (cloudCfg.dbUrl || '').trim().replace(/\/+$/, '');
+      const room = (cloudCfg.roomKey || 'kartika_main').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (!base) return '';
+      return `${base}/pmb_kartika/${room}.json`;
+    }
+
+    function scheduleCloudPush() {
+      clearTimeout(pushTimer);
+      if (!navigator.onLine) {
+        updateSyncUI('offline');
+        return;
+      }
+      pushTimer = setTimeout(() => pushToCloud(), 600);
+    }
+
+    async function pushToCloud(showToast = false) {
+      const url = getCloudEndpoint();
+      if (!cloudCfg.enabled || !url || !navigator.onLine) return false;
+      updateSyncUI('syncing');
+      try {
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        pendingSync = false;
+        lastSyncISO = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateSyncUI('synced');
+        if (showToast) toast('Data berhasil dikirim & disinkronkan ke Cloud!');
+        return true;
+      } catch (err) {
+        updateSyncUI('error');
+        if (showToast) toast('Gagal menyinkronkan ke Cloud. Periksa URL / Rules Firebase.', 'error');
+        return false;
+      }
+    }
+
+    async function pullFromCloud(showToast = false) {
+      const url = getCloudEndpoint();
+      if (!cloudCfg.enabled || !url || !navigator.onLine) return false;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        if (!remote) {
+          // Remote empty, push local data up
+          return await pushToCloud(showToast);
+        }
+        const remoteTs = remote._meta?.updatedAt || 0;
+        const localTs = db._meta?.updatedAt || 0;
+        if (remoteTs > localTs && !pendingSync) {
+          db = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          lastSyncISO = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          renderAll();
+          updateSyncUI('synced');
+          toast('Data baru masuk otomatis dari perangkat lain!');
+        } else if (pendingSync || localTs > remoteTs) {
+          await pushToCloud(false);
+        } else {
+          lastSyncISO = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          updateSyncUI('synced');
+          if (showToast) toast('Data HP & Laptop sudah paling baru!');
+        }
+        return true;
+      } catch (err) {
+        updateSyncUI('error');
+        if (showToast) toast('Gagal terhubung ke Firebase. Cek koneksi / aturan database.', 'error');
+        return false;
+      }
+    }
+
+    function startCloudPolling() {
+      clearInterval(pollTimer);
+      if (cloudCfg.enabled && cloudCfg.dbUrl) {
+        pullFromCloud(false);
+        pollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible' && navigator.onLine) {
+            if (pendingSync) pushToCloud(false);
+            else pullFromCloud(false);
+          }
+        }, 5500);
+      }
+    }
+
+    function saveCloudConfig(e) {
+      e.preventDefault();
+      cloudCfg = {
+        dbUrl: document.getElementById('cloudDbUrl').value.trim(),
+        roomKey: document.getElementById('cloudRoomKey').value.trim() || 'kartika_main',
+        enabled: document.getElementById('cloudEnabled').value === 'true'
+      };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+      updateSyncUI();
+      if (cloudCfg.enabled) {
+        if (!cloudCfg.dbUrl) return toast('Masukkan URL Firebase Realtime Database terlebih dahulu.', 'error');
+        startCloudPolling();
+        pullFromCloud(true);
+      } else {
+        clearInterval(pollTimer);
+        toast('Sinkronisasi Cloud dinonaktifkan. Berjalan di Mode Lokal Offline.');
+      }
+    }
+
+    async function syncNowManual() {
+      if (!cloudCfg.enabled || !cloudCfg.dbUrl) {
+        toast('Aktifkan & masukkan URL Firebase terlebih dahulu.', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        toast('Sedang offline. Sinkronisasi akan berjalan otomatis saat internet menyala.', 'error');
+        return;
+      }
+      await pullFromCloud(true);
+    }
+
+    function updateSyncUI(stateOverride = null) {
+      const pill = document.getElementById('syncBadge');
+      const text = document.getElementById('syncText');
+      const cardBadge = document.getElementById('cloudStatusBadge');
+      const sideHint = document.getElementById('sidebarSyncHint');
+      const lastEl = document.getElementById('lastSyncText');
+
+      pill.classList.remove('offline', 'syncing', 'error');
+
+      if (!navigator.onLine) {
+        pill.classList.add('offline');
+        text.textContent = pendingSync ? 'Offline • Menunggu Sync' : 'Mode Offline';
+        if (cardBadge) cardBadge.textContent = pendingSync ? 'Offline (Antre Sync)' : 'Offline (Lokal)';
+        if (sideHint) sideHint.textContent = 'Offline • Data tersimpan lokal';
+        return;
+      }
+
+      if (!cloudCfg.enabled || !cloudCfg.dbUrl) {
+        text.textContent = 'Siap Offline';
+        if (cardBadge) cardBadge.textContent = 'Mode Lokal (Offline)';
+        if (sideHint) sideHint.textContent = 'Data aman lokal • Cloud opsional';
+        return;
+      }
+
+      if (stateOverride === 'syncing') {
+        pill.classList.add('syncing');
+        text.textContent = 'Menyinkronkan...';
+      } else if (stateOverride === 'error') {
+        pill.classList.add('error');
+        text.textContent = 'Sync Gagal';
+        if (cardBadge) cardBadge.textContent = 'Koneksi Cloud Bermasalah';
+      } else {
+        text.textContent = 'Cloud Aktif';
+        if (cardBadge) cardBadge.textContent = 'Cloud Sync Aktif';
+        if (sideHint) sideHint.textContent = lastSyncISO ? `Sync terakhir: ${lastSyncISO}` : 'Terhubung Cloud Real-Time';
+        if (lastEl && lastSyncISO) lastEl.textContent = `Sinkron terakhir pukul ${lastSyncISO}`;
+      }
+    }
+
+    function openFirebaseGuideModal() {
+      document.getElementById('modalTitle').textContent = 'Panduan Setup Sinkronisasi Gratis (Firebase)';
+      document.getElementById('modalBody').innerHTML = `
+        <div style="font-size:0.95em;line-height:1.65;">
+          <p style="margin-bottom:10px;">Agar data di <b>HP</b> dan <b>Laptop</b> otomatis sama saat ada internet (dan tetap jalan 100% saat offline), cukup buat database gratis di Firebase (2 menit):</p>
+          <ol style="padding-left:20px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+            <li>Buka <b>console.firebase.google.com</b> menggunakan akun Google Anda, lalu klik <b>Create a project</b> (misal: <code>pmb-kartika</code>).</li>
+            <li>Di menu kiri pilih <b>Build → Realtime Database</b> → klik <b>Create Database</b>.</li>
+            <li>Pilih lokasi server <b>Singapore (asia-southeast1)</b> → pilih <b>Start in test mode</b> → klik <b>Enable</b>.</li>
+            <li>Salin <b>URL Database</b> yang muncul di bagian atas (contoh: <code>https://pmb-kartika-default-rtdb.asia-southeast1.firebasedatabase.app</code>).</li>
+            <li>Tempel URL tersebut di form <b>Sinkronisasi Cloud</b> aplikasi ini (di HP dan di Laptop), isi <b>Kode Ruang Klinik</b> yang sama (misal <code>kartika2026</code>), pilih <b>Aktif</b>, lalu klik <b>Simpan & Aktifkan Sync</b>.</li>
+          </ol>
+          <div class="alert alert-rose">Tip: Untuk penggunaan jangka panjang di tab <b>Rules</b> Firebase, atur masa aktif read/write atau gunakan kode ruang unik yang hanya diketahui oleh klinik Anda.</div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Siap, Mengerti</button>`;
+      openModal();
+    }
+
+    // ============ GLOBAL QUICK SEARCH (Ctrl+K) ============
+    function openGlobalSearch() {
+      document.getElementById('modalTitle').textContent = 'Pencarian Cepat PMB Kartika';
+      document.getElementById('modalBody').innerHTML = `
+        <input type="text" id="globalSearchInput" placeholder="Ketik nama pasien, No. RM, nama obat, atau nama menu..." oninput="renderGlobalSearch(this.value)" autofocus />
+        <div id="globalSearchResults" style="margin-top:12px;"></div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Tutup (Esc)</button>`;
+      openModal();
+      setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 60);
+      renderGlobalSearch('');
+    }
+
+    function renderGlobalSearch(q) {
+      const term = (q || '').toLowerCase().trim();
+      const box = document.getElementById('globalSearchResults');
+      if (!box) return;
+      let html = '';
+
+      const menus = [
+        { label: 'Beranda', sub: 'Ringkasan & Statistik', page: 'beranda' },
+        { label: 'Antrean & Pendaftaran', sub: 'Daftar & panggil suara antrean', page: 'antrean' },
+        { label: 'Pemeriksaan (EMR)', sub: 'ANC, KB, Imunisasi, Nifas', page: 'periksa' },
+        { label: 'Data Pasien', sub: 'Database & riwayat rekam medis', page: 'pasien' },
+        { label: 'Jadwal & Pengingat WA', sub: 'HPL, KB ulang, Imunisasi', page: 'jadwal' },
+        { label: 'Obat, Alkon & Vaksin', sub: 'Cek & restock inventaris', page: 'inventaris' },
+        { label: 'Kasir & Kwitansi', sub: 'Pembayaran & cetak struk', page: 'kasir' },
+        { label: 'Sync Cloud & Backup', sub: 'Firebase, CSV & Backup JSON', page: 'pengaturan' }
+      ].filter(m => !term || m.label.toLowerCase().includes(term) || m.sub.toLowerCase().includes(term));
+
+      const pts = db.patients.filter(p => !term || p.name.toLowerCase().includes(term) || p.rm.toLowerCase().includes(term) || (p.phone||'').includes(term)).slice(0, 5);
+      const invs = term ? db.inventory.filter(i => i.name.toLowerCase().includes(term)).slice(0, 4) : [];
+
+      if (pts.length) {
+        html += `<div style="font-size:11px;font-weight:800;color:var(--slate-400);text-transform:uppercase;margin:6px 0;">Pasien</div>`;
+        html += pts.map(p => `
+          <div class="search-item" onclick="closeModal();viewPatientHistory('${p.id}')">
+            <div><strong>${escapeHtml(p.name)}</strong> <span class="badge badge-rose">${escapeHtml(p.rm)}</span><div style="font-size:12px;color:var(--slate-500);">${escapeHtml(p.husband || '')} • ${escapeHtml(p.phone || '')}</div></div>
+            <span class="badge badge-teal">Riwayat</span>
+          </div>
+        `).join('');
+      }
+      if (invs.length) {
+        html += `<div style="font-size:11px;font-weight:800;color:var(--slate-400);text-transform:uppercase;margin:8px 0 4px;">Obat / Alkon / Vaksin</div>`;
+        html += invs.map(i => `
+          <div class="search-item" onclick="closeModal();goPage('inventaris')">
+            <div><strong>${escapeHtml(i.name)}</strong><div style="font-size:12px;color:var(--slate-500);">Stok: ${i.stock} ${escapeHtml(i.unit)} • ${formatRp(i.price)}</div></div>
+            <span class="badge badge-slate">Stok</span>
+          </div>
+        `).join('');
+      }
+      if (menus.length) {
+        html += `<div style="font-size:11px;font-weight:800;color:var(--slate-400);text-transform:uppercase;margin:8px 0 4px;">Menu Aplikasi</div>`;
+        html += menus.slice(0, 5).map(m => `
+          <div class="search-item" onclick="closeModal();goPage('${m.page}')">
+            <div><strong>${escapeHtml(m.label)}</strong><div style="font-size:12px;color:var(--slate-500);">${escapeHtml(m.sub)}</div></div>
+            <span class="badge badge-slate">Buka</span>
+          </div>
+        `).join('');
+      }
+      box.innerHTML = html || '<div class="empty-state">Tidak ditemukan hasil.</div>';
+    }
+
+    function openQuickActionSheet() {
+      document.getElementById('modalTitle').textContent = 'Aksi Cepat PMB Kartika';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="grid grid-2">
+          <button class="quick-tile" onclick="closeModal();openPatientModal()"><div class="quick-icon qi-rose">👩</div><div class="quick-label">+ Pasien Baru</div></button>
+          <button class="quick-tile" onclick="closeModal();goPage('antrean')"><div class="quick-icon qi-gold">📋</div><div class="quick-label">+ Daftar Antrean</div></button>
+          <button class="quick-tile" onclick="closeModal();quickStartService('ANC')"><div class="quick-icon qi-teal">🤰</div><div class="quick-label">Periksa ANC (Hamil)</div></button>
+          <button class="quick-tile" onclick="closeModal();quickStartService('KB')"><div class="quick-icon qi-blue">💊</div><div class="quick-label">Layanan KB</div></button>
+          <button class="quick-tile" onclick="closeModal();quickStartService('Imunisasi')"><div class="quick-icon qi-green">🛡️</div><div class="quick-label">Imunisasi Bayi</div></button>
+          <button class="quick-tile" onclick="closeModal();openQuickSaleModal()"><div class="quick-icon qi-purple">🧾</div><div class="quick-label">Kasir Cepat</div></button>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Tutup</button>`;
+      openModal();
+    }
+
+    function openMobileMenuSheet() { document.getElementById('menuSheetBackdrop').classList.add('open'); }
+    function closeMenuSheet() { document.getElementById('menuSheetBackdrop').classList.remove('open'); }
+
+    function toggleLargeText() {
+      const isLarge = document.body.classList.toggle('large-text');
+      localStorage.setItem(LARGE_TEXT_KEY, isLarge ? '1' : '0');
+      const btn = document.getElementById('textSizeBtn');
+      btn.classList.toggle('active', isLarge);
+      btn.textContent = isLarge ? 'A-' : 'A+';
+      toast(isLarge ? 'Mode Teks Besar diaktifkan.' : 'Ukuran teks kembali normal.');
+    }
+
+    function quickStartService(service) {
+      goPage('periksa');
+      document.getElementById('emrService').value = service;
+      renderServiceFields();
+    }
+
+    function openLowStock() {
+      goPage('inventaris');
+      document.getElementById('invFilterCat').value = 'LOW';
+      renderInventory();
+    }
+
+    // ============ HELPERS & NAVIGATION ============
+    function toast(msg, type = 'success') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3300);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function getPatient(id) {
+      return db.patients.find(p => p.id === id) || { name: 'Pasien Umum', rm: '-', phone: '', allergy: 'Tidak ada', husband: '-' };
+    }
+
+    function goPage(page) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('page-' + page);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-item, .mobile-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.getElementById('topbarTitle').textContent = PAGE_TITLES[page] || 'PMB Kartika';
+      toggleSidebar(false);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('open', open);
+    }
+
+    function speakQueue(qNumber, patientName) {
+      if (!('speechSynthesis' in window)) return toast('Browser tidak mendukung panggilan suara.', 'error');
+      window.speechSynthesis.cancel();
+      const text = `Nomor antrean ${qNumber.replace('-', ' ')}, atas nama ${patientName}, silakan masuk ke ruang periksa ${db.settings.bidanName}.`;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'id-ID';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+      toast(`Memanggil ${qNumber} — ${patientName}`);
+    }
+
+    function updateGreeting() {
+      const h = new Date().getHours();
+      const greet = h < 11 ? 'Selamat Pagi' : h < 15 ? 'Selamat Siang' : h < 18 ? 'Selamat Sore' : 'Selamat Malam';
+      document.getElementById('heroGreeting').textContent = `${greet}, ${db.settings.bidanName}`;
+      document.getElementById('heroClinicTitle').textContent = db.settings.clinicName;
+      document.getElementById('heroSubInfo').textContent = `${db.settings.sipb || ''} • ${db.settings.address || ''}`;
+    }
+
+    // ============ RENDER ALL ============
+    function renderAll() {
+      const s = db.settings;
+      document.getElementById('sidebarClinicName').textContent = s.clinicName.replace('Praktek Mandiri Bidan', 'PMB');
+      document.getElementById('sidebarBidanName').textContent = s.bidanName;
+      updateGreeting();
+
+      const today = todayISO();
+      const todayQueues = db.queues.filter(q => q.date === today && q.status !== 'Batal');
+      const waitingQueues = todayQueues.filter(q => q.status === 'Menunggu' || q.status === 'Diperiksa');
+      const unpaidBills = db.bills.filter(b => b.status === 'Belum Bayar');
+      const todayRevenue = db.bills.filter(b => b.status === 'Lunas' && b.date === today).reduce((a, b) => a + Number(b.total || 0), 0);
+      const lowStock = db.inventory.filter(i => Number(i.stock) <= 5);
+      const reminders = buildReminders();
+      const urgentRem = reminders.filter(r => r.diffDays <= 7);
+
+      document.getElementById('navQueueCount').textContent = waitingQueues.length;
+      document.getElementById('navCashierCount').textContent = unpaidBills.length;
+      document.getElementById('navReminderCount').textContent = urgentRem.length;
+
+      const mqDot = document.getElementById('mobQueueDot');
+      mqDot.textContent = waitingQueues.length;
+      mqDot.classList.toggle('show', waitingQueues.length > 0);
+      const mcDot = document.getElementById('mobCashierDot');
+      mcDot.textContent = unpaidBills.length;
+      mcDot.classList.toggle('show', unpaidBills.length > 0);
+
+      document.getElementById('kpiQueue').textContent = waitingQueues.length;
+      document.getElementById('kpiQueueSub').textContent = `${todayQueues.length} total antrean hari ini`;
+      document.getElementById('kpiPatients').textContent = db.patients.length;
+      document.getElementById('kpiRevenue').textContent = formatRp(todayRevenue);
+      document.getElementById('kpiUnpaidSub').textContent = `${unpaidBills.length} tagihan belum bayar`;
+      document.getElementById('kpiLowStock').textContent = lowStock.length;
+
+      renderDashboard(waitingQueues, urgentRem);
+      renderSelectOptions();
+      renderQueues(todayQueues);
+      renderPatients();
+      renderReminders(reminders);
+      renderInventory();
+      renderCashier();
+      renderReportsAndSettings();
+      updateSyncUI();
+    }
+
+    function renderDashboard(waitingQueues, urgentRem) {
+      const qEl = document.getElementById('dashQueueList');
+      qEl.innerHTML = !waitingQueues.length
+        ? '<div class="empty-state">Belum ada antrean aktif hari ini.</div>'
+        : waitingQueues.slice(0, 5).map(q => {
+            const p = getPatient(q.patientId);
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--slate-100);flex-wrap:wrap;">
+                <div>
+                  <div style="font-weight:800;"><span class="badge badge-rose" style="margin-right:6px;">${escapeHtml(q.number)}</span>${escapeHtml(p.name)}</div>
+                  <div style="font-size:0.86em;color:var(--slate-500);margin-top:2px;">${escapeHtml(q.service)} • ${escapeHtml(q.note || 'Pemeriksaan rutin')}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="speakQueue('${escapeHtml(q.number)}','${escapeHtml(p.name)}')">Panggil</button>
+                  <button class="btn btn-teal btn-sm" onclick="startExamFromQueue('${q.id}')">Periksa</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const rEl = document.getElementById('dashReminderList');
+      rEl.innerHTML = !urgentRem.length
+        ? '<div class="empty-state">Tidak ada jadwal kontrol dalam 7 hari ke depan.</div>'
+        : urgentRem.slice(0, 5).map(r => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--slate-100);flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(r.patientName)} <span class="badge ${r.badgeClass}">${escapeHtml(r.type)}</span></div>
+                <div style="font-size:0.86em;color:var(--slate-500);margin-top:2px;">${escapeHtml(r.info)} • <b>${formatDateID(r.date)}</b> (${r.statusText})</div>
+              </div>
+              <button class="btn btn-wa btn-sm" onclick="sendWAReminder('${escapeHtml(r.phone)}','${escapeHtml(r.patientName)}','${escapeHtml(r.type)}','${formatDateID(r.date)}','${escapeHtml(r.info)}')">WA</button>
+            </div>
+          `).join('');
+
+      // Offline visual bar chart for services
+      const counts = { ANC: 0, KB: 0, Imunisasi: 0, Nifas: 0, Umum: 0 };
+      db.records.forEach(r => { counts[r.service] = (counts[r.service] || 0) + 1; });
+      const maxVal = Math.max(1, ...Object.values(counts));
+      const colors = { ANC: '#ec5b72', KB: '#0d9488', Imunisasi: '#f4b942', Nifas: '#8b5cf6', Umum: '#3b82f6' };
+      document.getElementById('dashServiceChart').innerHTML = Object.entries(counts).map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-label">${k}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / maxVal) * 100)}%;background:${colors[k]};"></div></div>
+          <div class="bar-val">${v}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSelectOptions() {
+      const patientOpts = db.patients.length
+        ? db.patients.map(p => `<option value="${p.id}">${escapeHtml(p.rm)} — ${escapeHtml(p.name)}</option>`).join('')
+        : '<option value="">Belum ada pasien (Tambah dulu)</option>';
+      ['qPatient', 'emrPatient'].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = patientOpts;
+        if (prev && db.patients.some(p => p.id === prev)) sel.value = prev;
+      });
+      document.getElementById('rxSelect').innerHTML = db.inventory.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (Stok: ${i.stock} ${escapeHtml(i.unit)} — ${formatRp(i.price)})</option>`).join('');
+    }
+
+    // ============ ANTREAN ============
+    function addQueue(e) {
+      e.preventDefault();
+      const patientId = document.getElementById('qPatient').value;
+      if (!patientId) return toast('Pilih atau tambah pasien terlebih dahulu.', 'error');
+      const today = todayISO();
+      const countToday = db.queues.filter(q => q.date === today).length + 1;
+      const number = 'A-' + String(countToday).padStart(3, '0');
+      db.queues.push({
+        id: 'Q-' + Date.now(),
+        number, date: today, patientId,
+        service: document.getElementById('qService').value,
+        note: document.getElementById('qNote').value.trim(),
+        status: 'Menunggu'
+      });
+      saveDB();
+      document.getElementById('qNote').value = '';
+      toast(`Antrean ${number} berhasil didaftarkan!`);
+      renderAll();
+    }
+
+    function renderQueues(todayQueues) {
+      document.getElementById('queueSummaryBadge').textContent = `${todayQueues.length} Antrean`;
+      const el = document.getElementById('queueFullList');
+      if (!todayQueues.length) return (el.innerHTML = '<div class="empty-state">Belum ada antrean hari ini.</div>');
+      el.innerHTML = todayQueues.map(q => {
+        const p = getPatient(q.patientId);
+        const stBadge = q.status === 'Menunggu' ? 'badge-amber' : q.status === 'Diperiksa' ? 'badge-blue' : 'badge-green';
+        return `
+          <div style="border:1px solid var(--slate-200);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <span class="badge badge-rose" style="margin-right:6px;">${escapeHtml(q.number)}</span>
+                <strong>${escapeHtml(p.name)}</strong>
+                <span class="badge ${stBadge}" style="margin-left:6px;">${escapeHtml(q.status)}</span>
+              </div>
+              <span class="badge badge-teal">${escapeHtml(q.service)}</span>
+            </div>
+            <div style="font-size:0.88em;color:var(--slate-500);margin:6px 0 10px;">${escapeHtml(q.note || 'Tidak ada catatan tambahan')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="speakQueue('${escapeHtml(q.number)}','${escapeHtml(p.name)}')">🔊 Panggil</button>
+              ${q.status !== 'Selesai' ? `<button class="btn btn-teal btn-sm" onclick="startExamFromQueue('${q.id}')">Mulai Periksa</button>` : ''}
+              ${q.status !== 'Selesai' ? `<button class="btn btn-danger btn-sm" onclick="cancelQueue('${q.id}')">Batal</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cancelQueue(id) {
+      const q = db.queues.find(x => x.id === id);
+      if (q) { q.status = 'Batal'; saveDB(); toast('Antrean dibatalkan.'); renderAll(); }
+    }
+
+    function startExamFromQueue(qId) {
+      const q = db.queues.find(x => x.id === qId);
+      if (!q) return;
+      q.status = 'Diperiksa';
+      saveDB();
+      goPage('periksa');
+      document.getElementById('emrQueueId').value = q.id;
+      document.getElementById('emrPatient').value = q.patientId;
+      document.getElementById('emrService').value = q.service;
+      document.getElementById('emrDate').value = todayISO();
+      document.getElementById('soapS').value = q.note || '';
+      renderServiceFields();
+    }
+
+    // ============ EMR & RISK DETECTION ============
+    function checkRiskBadges() {
+      const p = getPatient(document.getElementById('emrPatient')?.value);
+      const sys = Number(document.getElementById('vSys')?.value || 0);
+      const dia = Number(document.getElementById('vDia')?.value || 0);
+      const lila = Number(document.getElementById('vLila')?.value || 0);
+      const djj = Number(document.getElementById('fDjj')?.value || 0);
+      const service = document.getElementById('emrService')?.value;
+      let html = '';
+
+      if (p.allergy && p.allergy.toLowerCase() !== 'tidak ada' && p.allergy.trim() !== '') {
+        html += `<div class="alert alert-warning">⚠️ <div><strong>PERINGATAN ALERGI:</strong> Pasien alergi terhadap <u>${escapeHtml(p.allergy)}</u>.</div></div>`;
+      }
+      if (sys >= 140 || dia >= 90) {
+        html += `<div class="alert alert-danger">🚨 <div><strong>RISIKO TINGGI (RESTI):</strong> Tekanan Darah ${sys}/${dia} mmHg (≥140/90). Waspada Hipertensi / Preeklamsia!</div></div>`;
+      }
+      if (lila > 0 && lila < 23.5 && (service === 'ANC' || service === 'Nifas')) {
+        html += `<div class="alert alert-danger">🚨 <div><strong>RISIKO TINGGI (KEK):</strong> LILA ${lila} cm (&lt;23,5 cm). Indikasi Kurang Energi Kronis (KEK).</div></div>`;
+      }
+      if (djj > 0 && (djj < 110 || djj > 160)) {
+        html += `<div class="alert alert-danger">🚨 <div><strong>WASPADA GAWAT JANIN:</strong> DJJ ${djj} x/menit di luar rentang normal (110–160 x/menit).</div></div>`;
+      }
+      document.getElementById('emrAlerts').innerHTML = html;
+    }
+
+    function renderServiceFields() {
+      const srv = document.getElementById('emrService').value;
+      const box = document.getElementById('serviceSpecificFields');
+      const today = todayISO();
+
+      if (srv === 'ANC') {
+        box.innerHTML = `
+          <div class="preg-box">
+            <div class="preg-stats">
+              <div><small>Perkiraan HPL (Naegele)</small><strong id="ancHplOut">-</strong></div>
+              <div><small>Usia Kehamilan</small><strong id="ancUkOut">-</strong></div>
+              <div><small>Fase Kehamilan</small><strong id="ancTriOut">-</strong></div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="ancProgFill"></div></div>
+            <div class="trimester-marks"><span>0 mgg</span><span>Trimester 1 (12m)</span><span>Trimester 2 (27m)</span><span>HPL (40m)</span></div>
+          </div>
+          <div class="grid grid-4">
+            <div class="form-group"><label>HPHT</label><input type="date" id="fHpht" onchange="updateAncCalc()" /></div>
+            <div class="form-group"><label>Status GPA</label><input type="text" id="fGpa" placeholder="G2P1A0" /></div>
+            <div class="form-group"><label>TFU (cm)</label><input type="number" step="0.5" id="fTfu" placeholder="28" /></div>
+            <div class="form-group"><label>DJJ (x/menit)</label><input type="number" id="fDjj" placeholder="140" oninput="checkRiskBadges()" /></div>
+            <div class="form-group"><label>Presentasi Janin</label><select id="fPres"><option>Belum Teraba</option><option>Kepala</option><option>Sungsang / Bokong</option><option>Lintang</option></select></div>
+            <div class="form-group"><label>Status Imunisasi TT</label><select id="fTt"><option>TT1</option><option>TT2</option><option>TT3</option><option>TT4</option><option>TT5 (Lengkap)</option><option>Belum</option></select></div>
+            <div class="form-group"><label>Tablet Fe</label><input type="text" id="fFe" value="30 tablet" /></div>
+            <div class="form-group"><label>Jadwal Kontrol ANC</label><input type="date" id="fNextDate" value="${addDaysISO(today, 28)}" /></div>
+          </div>
+        `;
+      } else if (srv === 'KB') {
+        box.innerHTML = `
+          <div class="grid grid-3">
+            <div class="form-group"><label>Jenis Kontrasepsi (KB)</label>
+              <select id="fKbType" onchange="updateKbNextDate()">
+                <option value="Suntik 3 Bulan">Suntik 3 Bulan (+84 hari)</option>
+                <option value="Suntik 1 Bulan">Suntik 1 Bulan (+28 hari)</option>
+                <option value="Pil KB">Pil KB (+28 hari)</option>
+                <option value="Implan">Implan / Susuk (+3 tahun)</option>
+                <option value="IUD">IUD / Spiral (+5 tahun)</option>
+                <option value="Kondom">Kondom (+30 hari)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Tanggal Kembali / Suntik Ulang</label><input type="date" id="fNextDate" value="${addDaysISO(today, 84)}" /></div>
+            <div class="form-group"><label>Status Akseptor</label><select id="fKbStatus"><option>Akseptor Lama (Ulang)</option><option>Akseptor Baru</option><option>Ganti Cara</option></select></div>
+          </div>
+        `;
+      } else if (srv === 'Imunisasi') {
+        box.innerHTML = `
+          <div class="grid grid-4">
+            <div class="form-group"><label>Nama Bayi / Balita</label><input type="text" id="fBabyName" placeholder="Nama bayi" /></div>
+            <div class="form-group"><label>Jenis Vaksin</label>
+              <select id="fVaccine">
+                <option>HB0 (Baru Lahir)</option><option>BCG + Polio 1</option><option>DPT-HB-Hib 1 + Polio 2</option><option>DPT-HB-Hib 2 + Polio 3</option><option>DPT-HB-Hib 3 + Polio 4 + IPV</option><option>PCV / Rotavirus</option><option>Campak / MR (9 Bulan)</option><option>Booster DPT / MR (18 Bulan)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Panjang Badan Bayi (cm)</label><input type="number" step="0.1" id="fBabyPb" placeholder="62" /></div>
+            <div class="form-group"><label>Jadwal Imunisasi Berikutnya</label><input type="date" id="fNextDate" value="${addDaysISO(today, 30)}" /></div>
+          </div>
+        `;
+      } else if (srv === 'Nifas') {
+        box.innerHTML = `
+          <div class="grid grid-4">
+            <div class="form-group"><label>Kunjungan Nifas</label><select id="fKf"><option>KF1 (6 jam - 2 hari)</option><option>KF2 (3 - 7 hari)</option><option>KF3 (8 - 28 hari)</option><option>KF4 (29 - 42 hari)</option></select></div>
+            <div class="form-group"><label>Lokia</label><select id="fLokia"><option>Rubra (Merah)</option><option>Sanguinolenta</option><option>Serosa</option><option>Alba</option></select></div>
+            <div class="form-group"><label>Involusi Uteri</label><input type="text" id="fInvolusi" placeholder="2 jari di bawah pusat" /></div>
+            <div class="form-group"><label>Luka Perineum</label><select id="fLuka"><option>Tidak Ada</option><option>Baik / Kering</option><option>Basah / Perlu Perawatan</option></select></div>
+            <div class="form-group"><label>Vitamin A</label><select id="fVitA"><option>Sudah Diberikan</option><option>Belum</option></select></div>
+            <div class="form-group"><label>ASI Eksklusif</label><select id="fAsi"><option>Lancar / Eksklusif</option><option>Perlu Konseling Laktasi</option></select></div>
+            <div class="form-group"><label>Kontrol Nifas</label><input type="date" id="fNextDate" value="${addDaysISO(today, 7)}" /></div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="grid grid-2">
+            <div class="form-group"><label>Tindakan / Layanan</label><input type="text" id="fGeneralAct" placeholder="Contoh: Cek Hb / Konsultasi kebidanan" /></div>
+            <div class="form-group"><label>Jadwal Kontrol (Opsional)</label><input type="date" id="fNextDate" /></div>
+          </div>
+        `;
+      }
+      checkRiskBadges();
+    }
+
+    function updateAncCalc() {
+      const res = calcHPLandUK(document.getElementById('fHpht')?.value);
+      const hplEl = document.getElementById('ancHplOut');
+      const ukEl = document.getElementById('ancUkOut');
+      const triEl = document.getElementById('ancTriOut');
+      const bar = document.getElementById('ancProgFill');
+      if (hplEl) hplEl.textContent = res.hpl ? formatDateID(res.hpl) : '-';
+      if (ukEl) ukEl.textContent = res.ukText;
+      if (triEl) triEl.textContent = res.trimester;
+      if (bar) bar.style.width = `${res.pct}%`;
+    }
+
+    function updateKbNextDate() {
+      const type = document.getElementById('fKbType')?.value;
+      const base = document.getElementById('emrDate').value || todayISO();
+      const map = { 'Suntik 1 Bulan': 28, 'Pil KB': 28, 'Suntik 3 Bulan': 84, 'Implan': 1095, 'IUD': 1825, 'Kondom': 30 };
+      const el = document.getElementById('fNextDate');
+      if (el) el.value = addDaysISO(base, map[type] || 84);
+    }
+
+    function addRxItem() {
+      const itemId = document.getElementById('rxSelect').value;
+      const qty = Math.max(1, Number(document.getElementById('rxQty').value || 1));
+      const inv = db.inventory.find(i => i.id === itemId);
+      if (!inv) return;
+      if (inv.stock < qty) return toast(`Stok ${inv.name} tinggal ${inv.stock}.`, 'error');
+      const ex = currentRx.find(r => r.itemId === itemId);
+      if (ex) {
+        if (ex.qty + qty > inv.stock) return toast('Melebihi stok tersedia.', 'error');
+        ex.qty += qty;
+      } else {
+        currentRx.push({ itemId: inv.id, name: inv.name, qty, price: Number(inv.price) });
+      }
+      renderRxList();
+    }
+
+    function removeRxItem(idx) { currentRx.splice(idx, 1); renderRxList(); }
+
+    function renderRxList() {
+      const box = document.getElementById('rxContainer');
+      const fee = Number(document.getElementById('emrServiceFee')?.value || 0);
+      const rxTotal = currentRx.reduce((s, r) => s + r.qty * r.price, 0);
+      document.getElementById('emrGrandTotal').textContent = formatRp(fee + rxTotal);
+      box.innerHTML = !currentRx.length
+        ? '<div style="font-size:0.88em;color:var(--slate-400);font-style:italic;">Belum ada obat/alkon/vaksin ditambahkan.</div>'
+        : currentRx.map((r, i) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--slate-200);border-radius:10px;margin-bottom:6px;background:var(--slate-50);gap:8px;flex-wrap:wrap;">
+              <div><strong>${escapeHtml(r.name)}</strong> <span class="badge badge-slate">${r.qty} × ${formatRp(r.price)}</span></div>
+              <div style="display:flex;align-items:center;gap:10px;"><strong>${formatRp(r.qty * r.price)}</strong><button type="button" class="btn btn-danger btn-sm" onclick="removeRxItem(${i})">Hapus</button></div>
+            </div>
+          `).join('');
+    }
+
+    function saveEMR(e) {
+      e.preventDefault();
+      const patientId = document.getElementById('emrPatient').value;
+      if (!patientId) return toast('Pilih pasien terlebih dahulu.', 'error');
+      const service = document.getElementById('emrService').value;
+      const date = document.getElementById('emrDate').value || todayISO();
+      const vitals = {
+        sys: document.getElementById('vSys').value, dia: document.getElementById('vDia').value,
+        bb: document.getElementById('vBb').value, tb: document.getElementById('vTb').value,
+        suhu: document.getElementById('vSuhu').value, nadi: document.getElementById('vNadi').value,
+        lila: document.getElementById('vLila').value
+      };
+      const riskFlags = [];
+      if (Number(vitals.sys) >= 140 || Number(vitals.dia) >= 90) riskFlags.push('Waspada Hipertensi/Preeklamsia');
+      if (Number(vitals.lila) > 0 && Number(vitals.lila) < 23.5 && (service === 'ANC' || service === 'Nifas')) riskFlags.push('Risiko KEK');
+
+      let details = {};
+      if (service === 'ANC') {
+        const hpht = document.getElementById('fHpht')?.value || '';
+        const calc = calcHPLandUK(hpht);
+        const djjVal = document.getElementById('fDjj')?.value || '';
+        if (Number(djjVal) > 0 && (Number(djjVal) < 110 || Number(djjVal) > 160)) riskFlags.push('DJJ Abnormal');
+        details = {
+          hpht, hpl: calc.hpl, uk: calc.ukText,
+          gpa: document.getElementById('fGpa')?.value || '', tfu: document.getElementById('fTfu')?.value || '',
+          djj: djjVal, presentasi: document.getElementById('fPres')?.value || '',
+          tt: document.getElementById('fTt')?.value || '', fe: document.getElementById('fFe')?.value || '',
+          nextDate: document.getElementById('fNextDate')?.value || ''
+        };
+      } else if (service === 'KB') {
+        details = { kbType: document.getElementById('fKbType')?.value || '', kbStatus: document.getElementById('fKbStatus')?.value || '', nextDate: document.getElementById('fNextDate')?.value || '' };
+      } else if (service === 'Imunisasi') {
+        details = { babyName: document.getElementById('fBabyName')?.value || getPatient(patientId).name, vaccine: document.getElementById('fVaccine')?.value || '', babyPb: document.getElementById('fBabyPb')?.value || '', nextDate: document.getElementById('fNextDate')?.value || '' };
+      } else if (service === 'Nifas') {
+        details = { kf: document.getElementById('fKf')?.value || '', lokia: document.getElementById('fLokia')?.value || '', involusi: document.getElementById('fInvolusi')?.value || '', luka: document.getElementById('fLuka')?.value || '', vitA: document.getElementById('fVitA')?.value || '', asi: document.getElementById('fAsi')?.value || '', nextDate: document.getElementById('fNextDate')?.value || '' };
+      } else {
+        details = { action: document.getElementById('fGeneralAct')?.value || '', nextDate: document.getElementById('fNextDate')?.value || '' };
+      }
+
+      const serviceFee = Number(document.getElementById('emrServiceFee').value || 0);
+      currentRx.forEach(r => {
+        const inv = db.inventory.find(i => i.id === r.itemId);
+        if (inv) inv.stock = Math.max(0, Number(inv.stock) - r.qty);
+      });
+
+      db.records.unshift({
+        id: 'R-' + Date.now(), date, patientId, service, vitals, riskFlags, details,
+        soap: { s: document.getElementById('soapS').value.trim(), o: document.getElementById('soapO').value.trim(), a: document.getElementById('soapA').value.trim(), p: document.getElementById('soapP').value.trim() },
+        rx: [...currentRx], serviceFee
+      });
+
+      const billItems = [];
+      if (serviceFee > 0) billItems.push({ name: `Jasa Pemeriksaan ${service}`, qty: 1, price: serviceFee });
+      currentRx.forEach(r => billItems.push({ name: r.name, qty: r.qty, price: r.price }));
+      db.bills.unshift({
+        id: 'B-' + Date.now(), date, patientId, service, items: billItems,
+        total: billItems.reduce((s, x) => s + x.qty * x.price, 0),
+        status: 'Belum Bayar', method: 'Tunai', paidAmount: 0, change: 0
+      });
+
+      const qId = document.getElementById('emrQueueId').value;
+      if (qId) { const q = db.queues.find(x => x.id === qId); if (q) q.status = 'Selesai'; }
+
+      saveDB();
+      resetEMR();
+      toast('Rekam medis tersimpan & tagihan dikirim ke Kasir!');
+      goPage('kasir');
+    }
+
+    function resetEMR() {
+      document.getElementById('emrForm').reset();
+      document.getElementById('emrQueueId').value = '';
+      document.getElementById('emrDate').value = todayISO();
+      document.getElementById('emrServiceFee').value = '50000';
+      currentRx = [];
+      renderServiceFields();
+      renderRxList();
+      checkRiskBadges();
+    }
+
+    // ============ PASIEN ============
+    function renderPatients() {
+      const q = (document.getElementById('patientSearch')?.value || '').toLowerCase().trim();
+      const list = db.patients.filter(p => p.name.toLowerCase().includes(q) || p.rm.toLowerCase().includes(q) || (p.phone||'').includes(q) || (p.husband||'').toLowerCase().includes(q));
+      const tbody = document.getElementById('patientsTbody');
+      tbody.innerHTML = !list.length
+        ? '<tr><td colspan="6" class="empty-state">Data pasien tidak ditemukan.</td></tr>'
+        : list.map(p => `
+            <tr>
+              <td><strong>${escapeHtml(p.rm)}</strong></td>
+              <td><div style="font-weight:700;">${escapeHtml(p.name)}</div><div style="font-size:0.84em;color:var(--slate-500);">${escapeHtml(p.address || '-')}</div></td>
+              <td>${calcAge(p.dob)}<div style="font-size:0.84em;color:var(--slate-500);">${escapeHtml(p.husband || '-')}</div></td>
+              <td>${escapeHtml(p.phone || '-')}</td>
+              <td><span class="badge badge-slate">Gol ${escapeHtml(p.blood || '-')}</span> ${p.allergy && p.allergy.toLowerCase() !== 'tidak ada' ? `<span class="badge badge-red">${escapeHtml(p.allergy)}</span>` : '<span class="badge badge-green">Aman</span>'}</td>
+              <td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-soft btn-sm" onclick="viewPatientHistory('${p.id}')">Riwayat</button><button class="btn btn-outline btn-sm" onclick="openPatientModal('${p.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">Hapus</button></div></td>
+            </tr>
+          `).join('');
+    }
+
+    function openPatientModal(editId = null) {
+      const p = editId ? db.patients.find(x => x.id === editId) : null;
+      document.getElementById('modalTitle').textContent = p ? 'Edit Data Pasien' : 'Tambah Pasien Baru';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="patientModalForm" onsubmit="savePatient(event, '${editId || ''}')">
+          <div class="grid grid-2">
+            <div class="form-group"><label>Nama Lengkap</label><input type="text" id="pName" required value="${escapeHtml(p?.name || '')}" placeholder="Ny. / By. ..." /></div>
+            <div class="form-group"><label>Tanggal Lahir</label><input type="date" id="pDob" value="${escapeHtml(p?.dob || '')}" /></div>
+            <div class="form-group"><label>Nama Suami / Orang Tua</label><input type="text" id="pHusband" value="${escapeHtml(p?.husband || '')}" placeholder="Tn. ..." /></div>
+            <div class="form-group"><label>No. HP / WhatsApp</label><input type="tel" id="pPhone" value="${escapeHtml(p?.phone || '')}" placeholder="0812..." /></div>
+            <div class="form-group"><label>Golongan Darah</label><select id="pBlood">${['-','A','B','AB','O'].map(g => `<option ${p?.blood===g?'selected':''}>${g}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Riwayat Alergi</label><input type="text" id="pAllergy" value="${escapeHtml(p?.allergy || 'Tidak ada')}" /></div>
+          </div>
+          <div class="form-group"><label>Alamat</label><textarea id="pAddress" rows="2">${escapeHtml(p?.address || '')}</textarea></div>
+        </form>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="document.getElementById('patientModalForm').requestSubmit()">Simpan Pasien</button>`;
+      openModal();
+    }
+
+    function savePatient(e, editId) {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('pName').value.trim(), dob: document.getElementById('pDob').value,
+        husband: document.getElementById('pHusband').value.trim(), phone: document.getElementById('pPhone').value.trim(),
+        blood: document.getElementById('pBlood').value, allergy: document.getElementById('pAllergy').value.trim() || 'Tidak ada',
+        address: document.getElementById('pAddress').value.trim()
+      };
+      if (editId) {
+        const idx = db.patients.findIndex(x => x.id === editId);
+        if (idx >= 0) db.patients[idx] = { ...db.patients[idx], ...data };
+        toast('Data pasien diperbarui.');
+      } else {
+        db.patients.unshift({ id: 'P-' + Date.now(), rm: 'RM-' + String(db.patients.length + 1).padStart(3, '0'), ...data });
+        toast('Pasien baru berhasil didaftarkan!');
+      }
+      saveDB(); closeModal(); renderAll();
+    }
+
+    function deletePatient(id) {
+      if (!confirm('Hapus data pasien ini?')) return;
+      db.patients = db.patients.filter(p => p.id !== id);
+      saveDB(); toast('Data pasien dihapus.'); renderAll();
+    }
+
+    function viewPatientHistory(patientId) {
+      const p = getPatient(patientId);
+      const recs = db.records.filter(r => r.patientId === patientId);
+      document.getElementById('modalTitle').textContent = `Rekam Medis — ${p.name} (${p.rm})`;
+      let html = `<div class="alert alert-rose"><strong>Suami/Wali:</strong> ${escapeHtml(p.husband)} • <strong>WA:</strong> ${escapeHtml(p.phone)} • <strong>Alergi:</strong> ${escapeHtml(p.allergy)}</div>`;
+      html += !recs.length
+        ? '<div class="empty-state">Belum ada riwayat pemeriksaan.</div>'
+        : recs.map(r => `
+            <div style="border:1px solid var(--slate-200);border-radius:12px;padding:12px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <div><strong>${formatDateID(r.date)}</strong> <span class="badge badge-teal">${escapeHtml(r.service)}</span></div>
+                ${(r.riskFlags || []).map(f => `<span class="badge badge-red">${escapeHtml(f)}</span>`).join('')}
+              </div>
+              <div style="font-size:0.88em;color:var(--slate-600);margin-bottom:4px;">TD: ${r.vitals?.sys||'-'}/${r.vitals?.dia||'-'} mmHg | BB: ${r.vitals?.bb||'-'} kg | LILA: ${r.vitals?.lila||'-'} cm</div>
+              ${r.service==='ANC' && r.details?.hpl ? `<div style="font-size:0.88em;color:var(--rose-700);font-weight:700;">${escapeHtml(r.details.gpa)} | UK: ${escapeHtml(r.details.uk)} | HPL: ${formatDateID(r.details.hpl)} | DJJ: ${escapeHtml(r.details.djj)}</div>`:''}
+              ${r.service==='KB' ? `<div style="font-size:0.88em;color:var(--teal-700);font-weight:700;">KB: ${escapeHtml(r.details?.kbType)} | Kembali: ${formatDateID(r.details?.nextDate)}</div>`:''}
+              <div style="font-size:0.88em;margin-top:4px;"><strong>A:</strong> ${escapeHtml(r.soap?.a||'-')} • <strong>P:</strong> ${escapeHtml(r.soap?.p||'-')}</div>
+            </div>
+          `).join('');
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Tutup</button>`;
+      openModal();
+    }
+
+    // ============ JADWAL & WA ============
+    function buildReminders() {
+      const todayMs = new Date(todayISO() + 'T00:00:00').getTime();
+      const list = [];
+      db.records.forEach(r => {
+        const p = getPatient(r.patientId);
+        if (r.service === 'ANC' && r.details?.hpl) list.push({ type: 'HPL', date: r.details.hpl, patientName: p.name, phone: p.phone, info: `Perkiraan Lahir (${r.details.gpa || 'Ibu Hamil'})`, badgeClass: 'badge-rose' });
+        if (r.details?.nextDate) {
+          let type = 'Kontrol', info = `Kontrol ${r.service}`, badgeClass = 'badge-blue';
+          if (r.service === 'KB') { type = 'KB'; info = `Jadwal Ulang ${r.details.kbType || 'KB'}`; badgeClass = 'badge-teal'; }
+          else if (r.service === 'Imunisasi') { type = 'Imunisasi'; info = `Imunisasi lanjutan (${r.details.babyName || p.name})`; badgeClass = 'badge-amber'; }
+          list.push({ type, date: r.details.nextDate, patientName: p.name, phone: p.phone, info, badgeClass });
+        }
+      });
+      return list.map(item => {
+        const diffDays = Math.round((new Date(item.date + 'T00:00:00').getTime() - todayMs) / 86400000);
+        const statusText = diffDays < 0 ? `Lewat ${Math.abs(diffDays)} hari` : diffDays === 0 ? 'Hari Ini' : `${diffDays} hari lagi`;
+        return { ...item, diffDays, statusText };
+      }).sort((a, b) => a.diffDays - b.diffDays);
+    }
+
+    function setReminderFilter(type, btn) {
+      currentRemFilter = type;
+      document.querySelectorAll('[data-rem]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderReminders(buildReminders());
+    }
+
+    function renderReminders(reminders) {
+      const filtered = currentRemFilter === 'ALL' ? reminders : reminders.filter(r => r.type === currentRemFilter);
+      const el = document.getElementById('remindersList');
+      el.innerHTML = !filtered.length
+        ? '<div class="empty-state">Tidak ada jadwal pengingat untuk kategori ini.</div>'
+        : filtered.map(r => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--slate-200);border-radius:14px;margin-bottom:10px;flex-wrap:wrap;background:#fff;">
+              <div>
+                <div style="font-weight:800;">${escapeHtml(r.patientName)} <span class="badge ${r.badgeClass}">${escapeHtml(r.type)}</span></div>
+                <div style="font-size:0.9em;color:var(--slate-600);margin-top:3px;">${escapeHtml(r.info)}</div>
+                <div style="font-size:0.85em;margin-top:4px;">Tanggal: <strong>${formatDateID(r.date)}</strong> • <span class="badge ${r.diffDays<=0?'badge-red':r.diffDays<=7?'badge-amber':'badge-green'}">${r.statusText}</span></div>
+              </div>
+              <button class="btn btn-wa btn-sm" onclick="sendWAReminder('${escapeHtml(r.phone)}','${escapeHtml(r.patientName)}','${escapeHtml(r.type)}','${formatDateID(r.date)}','${escapeHtml(r.info)}')">Kirim Pengingat WA</button>
+            </div>
+          `).join('');
+    }
+
+    function sendWAReminder(phone, name, type, dateStr, info) {
+      let clean = (phone || '').replace(/\D/g, '');
+      if (!clean) return toast('Pasien belum memiliki nomor HP/WA.', 'error');
+      if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+      const msg = `Assalamu'alaikum / Halo Ibu ${name},\n\nKami dari *${db.settings.clinicName}* (${db.settings.bidanName}) ingin mengingatkan jadwal *${info}* pada tanggal *${dateStr}*.\n\nSemoga Ibu dan keluarga selalu sehat. Ditunggu kehadirannya ya Bu. Terima kasih!`;
+      window.open(`https://wa.me/${clean}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // ============ INVENTARIS ============
+    function renderInventory() {
+      const cat = document.getElementById('invFilterCat')?.value || 'ALL';
+      const list = cat === 'ALL' ? db.inventory : cat === 'LOW' ? db.inventory.filter(i => Number(i.stock) <= 5) : db.inventory.filter(i => i.category === cat);
+      const tbody = document.getElementById('inventoryTbody');
+      tbody.innerHTML = !list.length
+        ? '<tr><td colspan="6" class="empty-state">Tidak ada item di kategori ini.</td></tr>'
+        : list.map(i => `
+            <tr>
+              <td><strong>${escapeHtml(i.name)}</strong></td>
+              <td><span class="badge badge-slate">${escapeHtml(i.category)}</span></td>
+              <td><span class="badge ${Number(i.stock)<=5?'badge-red':'badge-green'}">${i.stock} ${escapeHtml(i.unit)}</span></td>
+              <td>${formatRp(i.price)}</td>
+              <td>${formatDateID(i.exp)}</td>
+              <td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-teal btn-sm" onclick="quickRestock('${i.id}')">+ Stok</button><button class="btn btn-outline btn-sm" onclick="openInvModal('${i.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteInv('${i.id}')">Hapus</button></div></td>
+            </tr>
+          `).join('');
+    }
+
+    function quickRestock(id) {
+      const inv = db.inventory.find(i => i.id === id);
+      if (!inv) return;
+      const add = prompt(`Tambah stok ${inv.name} (Saat ini: ${inv.stock}):`, '10');
+      const num = Number(add);
+      if (add !== null && !isNaN(num) && num > 0) { inv.stock = Number(inv.stock) + num; saveDB(); toast(`Stok bertambah +${num}.`); renderAll(); }
+    }
+
+    function openInvModal(editId = null) {
+      const inv = editId ? db.inventory.find(i => i.id === editId) : null;
+      document.getElementById('modalTitle').textContent = inv ? 'Edit Item Inventaris' : 'Tambah Obat / Alkon / Vaksin';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="invForm" onsubmit="saveInv(event, '${editId || ''}')">
+          <div class="form-group"><label>Nama Item</label><input type="text" id="iName" required value="${escapeHtml(inv?.name || '')}" /></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Kategori</label><select id="iCat">${['Vitamin Hamil','Alkon KB','Vaksin','Obat Umum','BHP'].map(c => `<option ${inv?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Satuan</label><input type="text" id="iUnit" required value="${escapeHtml(inv?.unit || 'Strip')}" /></div>
+            <div class="form-group"><label>Stok</label><input type="number" id="iStock" required min="0" value="${inv?.stock ?? 10}" /></div>
+            <div class="form-group"><label>Harga Jual (Rp)</label><input type="number" id="iPrice" required min="0" step="500" value="${inv?.price ?? 15000}" /></div>
+            <div class="form-group"><label>Kedaluwarsa</label><input type="date" id="iExp" value="${escapeHtml(inv?.exp || '2027-12-31')}" /></div>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="document.getElementById('invForm').requestSubmit()">Simpan</button>`;
+      openModal();
+    }
+
+    function saveInv(e, editId) {
+      e.preventDefault();
+      const data = { name: document.getElementById('iName').value.trim(), category: document.getElementById('iCat').value, unit: document.getElementById('iUnit').value.trim(), stock: Number(document.getElementById('iStock').value||0), price: Number(document.getElementById('iPrice').value||0), exp: document.getElementById('iExp').value };
+      if (editId) { const idx = db.inventory.findIndex(i => i.id === editId); if (idx >= 0) db.inventory[idx] = { ...db.inventory[idx], ...data }; toast('Item diperbarui.'); }
+      else { db.inventory.unshift({ id: 'I-' + Date.now(), ...data }); toast('Item ditambahkan.'); }
+      saveDB(); closeModal(); renderAll();
+    }
+
+    function deleteInv(id) {
+      if (!confirm('Hapus item ini?')) return;
+      db.inventory = db.inventory.filter(i => i.id !== id);
+      saveDB(); toast('Item dihapus.'); renderAll();
+    }
+
+    // ============ KASIR & KWITANSI RESMI DENGAN LOGO ============
+    function renderCashier() {
+      const unpaid = db.bills.filter(b => b.status === 'Belum Bayar');
+      const paid = db.bills.filter(b => b.status === 'Lunas');
+
+      document.getElementById('unpaidBillsList').innerHTML = !unpaid.length
+        ? '<div class="empty-state">Semua tagihan sudah lunas.</div>'
+        : unpaid.map(b => {
+            const p = getPatient(b.patientId);
+            return `
+              <div style="border:1.5px solid var(--rose-200);background:var(--rose-50);border-radius:14px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div><strong>${escapeHtml(p.name)}</strong> <span class="badge badge-teal">${escapeHtml(b.service)}</span></div>
+                  <strong style="font-size:1.15em;color:var(--rose-700);">${formatRp(b.total)}</strong>
+                </div>
+                <div style="font-size:0.86em;color:var(--slate-600);margin:6px 0 10px;">${b.items.map(it => `${escapeHtml(it.name)} (${it.qty}x)`).join(', ')}</div>
+                <button class="btn btn-primary btn-sm" onclick="openPayModal('${b.id}')">Proses Pembayaran</button>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('paidBillsList').innerHTML = !paid.length
+        ? '<div class="empty-state">Belum ada riwayat pembayaran.</div>'
+        : paid.slice(0, 15).map(b => {
+            const p = getPatient(b.patientId);
+            return `
+              <div style="border:1px solid var(--slate-200);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-weight:700;">${escapeHtml(p.name)} <span class="badge badge-green">Lunas • ${escapeHtml(b.method)}</span></div>
+                  <div style="font-size:0.86em;color:var(--slate-500);margin-top:2px;">${formatDateID(b.date)} • ${escapeHtml(b.service)} • <strong>${formatRp(b.total)}</strong></div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="printReceipt('${b.id}')">🖨️ Cetak Kwitansi</button>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function openPayModal(billId) {
+      const b = db.bills.find(x => x.id === billId);
+      if (!b) return;
+      const p = getPatient(b.patientId);
+      document.getElementById('modalTitle').textContent = `Pembayaran — ${p.name}`;
+      document.getElementById('modalBody').innerHTML = `
+        <div style="margin-bottom:12px;">
+          ${b.items.map(it => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--slate-200);"><span>${escapeHtml(it.name)} (${it.qty}x)</span><strong>${formatRp(it.qty * it.price)}</strong></div>`).join('')}
+          <div style="display:flex;justify-content:space-between;padding-top:10px;font-size:1.15em;font-weight:800;color:var(--rose-700);"><span>TOTAL</span><span>${formatRp(b.total)}</span></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group"><label>Metode</label><select id="payMethod"><option>Tunai</option><option>QRIS</option><option>Transfer Bank</option></select></div>
+          <div class="form-group"><label>Uang Diterima (Rp)</label><input type="number" id="payCash" value="${b.total}" min="0" oninput="document.getElementById('payChange').textContent = formatRp(Math.max(0, Number(this.value||0) - ${b.total}))" /></div>
+        </div>
+        <div style="background:var(--teal-50);padding:10px 12px;border-radius:10px;font-weight:800;color:var(--teal-700);display:flex;justify-content:space-between;"><span>Kembalian:</span><span id="payChange">Rp 0</span></div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="confirmPayment('${b.id}')">Selesaikan & Cetak</button>`;
+      openModal();
+    }
+
+    function confirmPayment(billId) {
+      const b = db.bills.find(x => x.id === billId);
+      if (!b) return;
+      const cash = Number(document.getElementById('payCash').value || b.total);
+      b.status = 'Lunas'; b.method = document.getElementById('payMethod').value; b.paidAmount = cash; b.change = Math.max(0, cash - b.total);
+      saveDB(); closeModal(); toast('Pembayaran berhasil!'); renderAll(); printReceipt(b.id);
+    }
+
+    function openQuickSaleModal() {
+      document.getElementById('modalTitle').textContent = 'Transaksi Langsung';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="quickSaleForm" onsubmit="saveQuickSale(event)">
+          <div class="form-group"><label>Pasien</label><select id="qsPatient">${db.patients.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Keterangan</label><input type="text" id="qsDesc" required placeholder="Contoh: Cek Hb / Vitamin" /></div>
+          <div class="form-group"><label>Nominal (Rp)</label><input type="number" id="qsAmount" required min="1000" step="1000" value="25000" /></div>
+        </form>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="document.getElementById('quickSaleForm').requestSubmit()">Buat Tagihan</button>`;
+      openModal();
+    }
+
+    function saveQuickSale(e) {
+      e.preventDefault();
+      const amt = Number(document.getElementById('qsAmount').value || 0);
+      db.bills.unshift({ id: 'B-' + Date.now(), date: todayISO(), patientId: document.getElementById('qsPatient').value, service: 'Langsung', items: [{ name: document.getElementById('qsDesc').value.trim(), qty: 1, price: amt }], total: amt, status: 'Belum Bayar', method: 'Tunai', paidAmount: 0, change: 0 });
+      saveDB(); closeModal(); toast('Tagihan dibuat.'); renderAll();
+    }
+
+    function printReceipt(billId) {
+      const b = db.bills.find(x => x.id === billId);
+      if (!b) return;
+      const p = getPatient(b.patientId);
+      const s = db.settings;
+      document.getElementById('printArea').innerHTML = `
+        <div style="max-width:440px;margin:0 auto;font-family:Arial,sans-serif;border:1px solid #ddd;padding:18px;border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #ec5b72;padding-bottom:10px;margin-bottom:12px;">
+            <img src="${LOGO_FALLBACK}" style="width:62px;height:62px;object-fit:contain;" />
+            <div>
+              <div style="font-size:16px;font-weight:800;color:#b82b45;">${escapeHtml(s.clinicName)}</div>
+              <div style="font-size:12.5px;font-weight:700;">${escapeHtml(s.bidanName)}</div>
+              <div style="font-size:11px;color:#444;">${escapeHtml(s.sipb)}</div>
+              <div style="font-size:11px;color:#444;">${escapeHtml(s.address)} • Telp: ${escapeHtml(s.phone)}</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-weight:800;font-size:14px;margin-bottom:10px;letter-spacing:0.04em;">KWITANSI PEMBAYARAN</div>
+          <div style="font-size:12px;margin-bottom:10px;line-height:1.6;">
+            <div>No. Kwitansi : ${escapeHtml(b.id)}</div>
+            <div>Tanggal : ${formatDateID(b.date)}</div>
+            <div>Pasien : ${escapeHtml(p.name)} (${escapeHtml(p.rm)})</div>
+            <div>Layanan : ${escapeHtml(b.service)}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">
+            <thead><tr style="border-top:1px solid #000;border-bottom:1px solid #000;"><th style="text-align:left;padding:6px 0;">Uraian</th><th style="text-align:right;padding:6px 0;">Subtotal</th></tr></thead>
+            <tbody>${b.items.map(it => `<tr><td style="padding:5px 0;">${escapeHtml(it.name)} (${it.qty}x)</td><td style="text-align:right;padding:5px 0;">${formatRp(it.qty * it.price)}</td></tr>`).join('')}</tbody>
+          </table>
+          <div style="border-top:1px solid #000;padding-top:8px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;"><span>TOTAL</span><span>${formatRp(b.total)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Bayar (${escapeHtml(b.method)})</span><span>${formatRp(b.paidAmount || b.total)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Kembali</span><span>${formatRp(b.change || 0)}</span></div>
+          </div>
+          <div style="margin-top:24px;text-align:right;font-size:12px;">
+            <div>Bidan Pemeriksa,</div><div style="height:44px;"></div>
+            <div style="font-weight:700;text-decoration:underline;">${escapeHtml(s.bidanName)}</div>
+          </div>
+          <div style="text-align:center;font-size:11px;margin-top:14px;color:#666;">Terima kasih atas kepercayaan Anda kepada ${escapeHtml(s.clinicName)}.</div>
+        </div>
+      `;
+      window.print();
+    }
+
+    // ============ LAPORAN, EXPORT & SETTINGS ============
+    function renderReportsAndSettings() {
+      const counts = { ANC: 0, KB: 0, Imunisasi: 0, Nifas: 0, Umum: 0 };
+      db.records.forEach(r => { counts[r.service] = (counts[r.service] || 0) + 1; });
+      const totalPaid = db.bills.filter(b => b.status === 'Lunas').reduce((a, b) => a + Number(b.total || 0), 0);
+
+      document.getElementById('reportSummary').innerHTML = `
+        <div class="grid grid-3" style="margin-bottom:10px;">
+          <div style="background:var(--rose-50);padding:10px;border-radius:12px;"><small style="color:var(--slate-500);font-weight:700;">ANC</small><div style="font-size:1.35em;font-weight:800;color:var(--rose-700);">${counts.ANC}</div></div>
+          <div style="background:var(--teal-50);padding:10px;border-radius:12px;"><small style="color:var(--slate-500);font-weight:700;">KB</small><div style="font-size:1.35em;font-weight:800;color:var(--teal-700);">${counts.KB}</div></div>
+          <div style="background:var(--gold-50);padding:10px;border-radius:12px;"><small style="color:var(--slate-500);font-weight:700;">Imunisasi</small><div style="font-size:1.35em;font-weight:800;color:var(--gold-600);">${counts.Imunisasi}</div></div>
+        </div>
+        <div style="font-size:0.92em;padding:10px 12px;background:var(--slate-50);border-radius:10px;">
+          Nifas: <strong>${counts.Nifas}</strong> • Umum: <strong>${counts.Umum}</strong> • Total Pendapatan Lunas: <strong style="color:var(--teal-700);">${formatRp(totalPaid)}</strong>
+        </div>
+      `;
+
+      document.getElementById('cloudDbUrl').value = cloudCfg.dbUrl || '';
+      document.getElementById('cloudRoomKey').value = cloudCfg.roomKey || 'kartika_main';
+      document.getElementById('cloudEnabled').value = cloudCfg.enabled ? 'true' : 'false';
+
+      const s = db.settings;
+      document.getElementById('setClinicName').value = s.clinicName;
+      document.getElementById('setBidanName').value = s.bidanName;
+      document.getElementById('setSipb').value = s.sipb;
+      document.getElementById('setAddress').value = s.address;
+      document.getElementById('setPhone').value = s.phone;
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      db.settings = {
+        clinicName: document.getElementById('setClinicName').value.trim(),
+        bidanName: document.getElementById('setBidanName').value.trim(),
+        sipb: document.getElementById('setSipb').value.trim(),
+        address: document.getElementById('setAddress').value.trim(),
+        phone: document.getElementById('setPhone').value.trim()
+      };
+      saveDB(); toast('Profil PMB Kartika diperbarui!'); renderAll();
+    }
+
+    function exportCSV(type) {
+      let rows = [];
+      const filename = `pmb-kartika-${type}-${todayISO()}.csv`;
+      if (type === 'patients') {
+        rows.push(['No RM','Nama','Tgl Lahir','Suami/Wali','HP','Gol Darah','Alergi','Alamat']);
+        db.patients.forEach(p => rows.push([p.rm,p.name,p.dob,p.husband,p.phone,p.blood,p.allergy,p.address]));
+      } else if (type === 'records') {
+        rows.push(['Tanggal','Pasien','Layanan','TD','BB','LILA','Asesmen','Penatalaksanaan','Risiko']);
+        db.records.forEach(r => rows.push([r.date,getPatient(r.patientId).name,r.service,`${r.vitals?.sys||''}/${r.vitals?.dia||''}`,r.vitals?.bb||'',r.vitals?.lila||'',r.soap?.a||'',r.soap?.p||'',(r.riskFlags||[]).join('; ')]));
+      } else {
+        rows.push(['ID','Tanggal','Pasien','Layanan','Total','Status','Metode']);
+        db.bills.forEach(b => rows.push([b.id,b.date,getPatient(b.patientId).name,b.service,b.total,b.status,b.method]));
+      }
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      downloadFile(csv, filename, 'text/csv;charset=utf-8;');
+      toast(`Berhasil mengunduh ${filename}`);
+    }
+
+    function exportBackupJSON() {
+      const fn = `backup-pmb-kartika-${todayISO()}.json`;
+      downloadFile(JSON.stringify(db, null, 2), fn, 'application/json');
+      toast('Backup JSON berhasil diunduh!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.patients || !parsed.settings) throw new Error();
+          db = parsed; saveDB(); toast('Backup berhasil dipulihkan!'); renderAll();
+        } catch (err) { toast('File backup tidak valid.', 'error'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function loadSampleDataConfirm() {
+      if (!confirm('Muat ulang data contoh?')) return;
+      db = createDefaultData(); saveDB(); toast('Data contoh dimuat.'); renderAll();
+    }
+
+    function clearAllDataConfirm() {
+      if (!confirm('Kosongkan semua data pasien, antrean, rekam medis & kasir untuk mulai operasional asli?')) return;
+      db.patients = []; db.queues = []; db.records = []; db.bills = [];
+      saveDB(); toast('Data dikosongkan. Siap operasional!'); renderAll();
+    }
+
+    // ============ MODAL & PWA INSTALL ============
+    function openModal() { document.getElementById('modalBackdrop').classList.add('open'); }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      toast('Aplikasi PMB Kartika berhasil ter-install!');
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const ch = await deferredInstallPrompt.userChoice;
+        if (ch.outcome === 'accepted') toast('Menginstall PMB Kartika...');
+        deferredInstallPrompt = null;
+        return;
+      }
+      document.getElementById('modalTitle').textContent = 'Install Aplikasi PMB Kartika (HP & Laptop)';
+      document.getElementById('modalBody').innerHTML = `
+        <div style="text-align:center;margin-bottom:14px;">
+          <img src="${LOGO_FALLBACK}" style="width:76px;height:76px;border-radius:18px;border:2px solid var(--rose-200);padding:4px;background:#fff;" />
+        </div>
+        <div style="font-size:0.95em;line-height:1.65;">
+          <p style="margin-bottom:10px;"><strong>1. HP Android (Chrome):</strong> Ketuk titik tiga (⋮) di kanan atas → pilih <b>"Install aplikasi"</b> atau <b>"Tambahkan ke layar utama"</b>.</p>
+          <p style="margin-bottom:10px;"><strong>2. iPhone / iPad (Safari):</strong> Ketuk ikon <b>Share (kotak panah ke atas)</b> → pilih <b>"Tambah ke Layar Utama"</b>.</p>
+          <p style="margin-bottom:10px;"><strong>3. Laptop Windows / Mac (Chrome / Edge):</strong> Klik ikon <b>Install</b> di sebelah kanan kolom URL browser.</p>
+          <div class="alert alert-info">Setelah ter-install dari link GitHub Pages, ikon <b>PMB Kartika</b> tampil di layar utama dan bisa dibuka <b>100% tanpa internet</b>!</div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Mengerti</button>`;
+      openModal();
+    }
+
+    // Keyboard shortcuts (Ctrl+K for search, Esc to close modals)
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearch();
+      } else if (e.key === 'Escape') {
+        closeModal();
+        closeMenuSheet();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      updateSyncUI();
+      if (cloudCfg.enabled && cloudCfg.dbUrl) {
+        toast('Kembali online — menyinkronkan data...');
+        if (pendingSync) pushToCloud(false);
+        else pullFromCloud(false);
+      }
+    });
+    window.addEventListener('offline', () => updateSyncUI());
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    // Boot
+    if (localStorage.getItem(LARGE_TEXT_KEY) === '1') {
+      document.body.classList.add('large-text');
+      document.getElementById('textSizeBtn').classList.add('active');
+      document.getElementById('textSizeBtn').textContent = 'A-';
+    }
+    applyLogoFallbacks();
+    loadDB();
+    document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('emrDate').value = todayISO();
+    renderAll();
+    renderServiceFields();
+    renderRxList();
+    startCloudPolling();
+  </script>
+</body>
+</html>
