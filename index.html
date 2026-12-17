@@ -964,9 +964,119 @@
       .kpi-value { font-size: 1.25em; }
       .hide-xs { display: none; }
     }
+  
+    /* Security Lock Overlay */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: radial-gradient(circle at top, #fff1f3 0%, #fff9fa 48%, #f1f5f9 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-screen.active { display: flex; }
+    .lock-card {
+      background: #ffffff;
+      border: 1.5px solid var(--rose-200);
+      border-radius: 24px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .lock-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      border: 2px solid var(--rose-200);
+      padding: 4px;
+      background: #fff;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px 0 10px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--rose-400);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--rose-600);
+      border-color: var(--rose-600);
+      transform: scale(1.1);
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pin-key {
+      height: 52px;
+      border-radius: 14px;
+      border: 1.5px solid var(--slate-200);
+      background: #fff;
+      font-size: 1.15em;
+      font-weight: 800;
+      color: var(--slate-800);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pin-key:hover { background: var(--rose-50); border-color: var(--rose-300); color: var(--rose-700); }
+    .pin-key:active { transform: scale(0.95); }
+    .pin-error {
+      min-height: 20px;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: var(--red-600);
+      margin-top: 6px;
+    }
+
   </style>
 </head>
 <body>
+  <!-- Security PIN Lock Screen -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <img id="lockLogoImg" class="lock-logo" src="./assets/logo.png" alt="Logo PMB Kartika" />
+      <div style="font-weight:800;font-size:1.15em;color:var(--slate-900);" id="lockClinicTitle">PMB Kartika Terkunci</div>
+      <div style="font-size:0.86em;color:var(--slate-500);margin-top:3px;" id="lockSubText">Masukkan PIN keamanan (6 digit) untuk membuka</div>
+
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPin('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPin('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPin('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPin('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPin('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPin('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPin('9')">9</button>
+        <button type="button" class="pin-key" style="font-size:0.85em;color:var(--slate-500);" onclick="clearPinInput()">Hapus</button>
+        <button type="button" class="pin-key" onclick="pressPin('0')">0</button>
+        <button type="button" class="pin-key" style="font-size:0.85em;color:var(--rose-600);" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
 
   <div class="app-shell">
@@ -1054,6 +1164,7 @@
           <button class="icon-btn" onclick="openGlobalSearch()" title="Pencarian Cepat">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </button>
+                    <button class="icon-btn" id="lockNowBtn" onclick="lockAppNow()" title="Kunci Layar Sekarang">🔒</button>
           <button class="icon-btn" id="textSizeBtn" onclick="toggleLargeText()" title="Perbesar / Normal Ukuran Teks">A+</button>
           <button class="sync-pill" id="syncBadge" onclick="goPage('pengaturan')" title="Status Offline & Sinkronisasi Cloud">
             <span class="dot"></span>
@@ -1420,6 +1531,62 @@
 
         <!-- 8. SYNC CLOUD, LAPORAN & PENGATURAN -->
         <section class="page-section" id="page-pengaturan">
+          <!-- Security & Access Control Card -->
+          <div class="card" style="border-color:var(--rose-200);">
+            <div class="card-header">
+              <div class="card-title">🔒 Keamanan Akses, Kunci PIN & Anti-Salah-Input</div>
+              <span class="badge badge-rose" id="secPinStatusBadge">PIN Belum Diatur</span>
+            </div>
+
+            <div class="alert alert-warning">
+              <div>
+                <strong>Perlindungan Aplikasi:</strong> Atur <b>PIN 6 Digit</b> agar orang lain tidak bisa membuka data pasien tanpa izin, aktifkan <b>Kunci Otomatis</b> saat berpindah tab/perangkat tidak disentuh, dan gunakan <b>Kunci Ruang Cloud</b> untuk mencegah akses data tidak sah.
+              </div>
+            </div>
+
+            <form onsubmit="saveSecuritySettings(event)">
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label>PIN Keamanan Baru (6 Digit Angka)</label>
+                  <input type="password" id="secNewPin" inputmode="numeric" maxlength="6" placeholder="Contoh: 240890 (kosongkan jika tidak ubah)" />
+                </div>
+                <div class="form-group">
+                  <label>Konfirmasi PIN Baru</label>
+                  <input type="password" id="secConfirmPin" inputmode="numeric" maxlength="6" placeholder="Ulangi 6 digit PIN" />
+                </div>
+                <div class="form-group">
+                  <label>Kunci Otomatis Jika Diam</label>
+                  <select id="secAutoLockMin">
+                    <option value="0">Nonaktif (Kunci Manual)</option>
+                    <option value="2">2 Menit Tanpa Aktivitas</option>
+                    <option value="5">5 Menit Tanpa Aktivitas</option>
+                    <option value="15">15 Menit Tanpa Aktivitas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-2">
+                <div class="form-group">
+                  <label>Kunci Ruang Cloud / Akses Token (Opsional)</label>
+                  <input type="password" id="secCloudToken" placeholder="Kode rahasia tambahan untuk ruang data" />
+                </div>
+                <div class="form-group">
+                  <label>Kunci Saat Pindah Tab / Minimize</label>
+                  <select id="secLockOnHide">
+                    <option value="false">Tidak</option>
+                    <option value="true">Ya (Otomatis Terkunci)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="submit" class="btn btn-primary">Simpan Pengaturan Keamanan</button>
+                <button type="button" class="btn btn-outline" onclick="lockAppNow()">Kunci Layar Sekarang</button>
+                <button type="button" class="btn btn-danger btn-sm" id="disablePinBtn" onclick="disablePinConfirm()">Matikan Kunci PIN</button>
+              </div>
+            </form>
+          </div>
+
           <!-- Real-Time Cloud Sync Card -->
           <div class="card" style="border-color:var(--rose-200);background:linear-gradient(135deg,#ffffff 0%,#fff9fa 100%);">
             <div class="card-header">
@@ -1787,12 +1954,212 @@
       updateSyncUI();
     }
 
+    
+    // ============ SECURITY MODULE (SALTED SHA-256 PIN + LOCKOUT + AUTO-LOCK) ============
+    const SEC_CFG_KEY = 'pmb_kartika_v2_security_cfg';
+    let secCfg = { pinHash: '', salt: '', autoLockMin: 5, lockOnHide: false, cloudToken: '', failedAttempts: 0, lockUntil: 0 };
+    let pinBuffer = '';
+    let idleTimer = null;
+    let isLocked = false;
+
+    function loadSecurityCfg() {
+      try {
+        const raw = localStorage.getItem(SEC_CFG_KEY);
+        if (raw) secCfg = { ...secCfg, ...JSON.parse(raw) };
+      } catch (e) {}
+      const lImg = document.getElementById('lockLogoImg');
+      if (lImg) {
+        lImg.onerror = () => { lImg.onerror = null; lImg.src = LOGO_FALLBACK; };
+        if (location.protocol === 'file:') lImg.src = LOGO_FALLBACK;
+      }
+    }
+
+    function saveSecurityCfg() {
+      localStorage.setItem(SEC_CFG_KEY, JSON.stringify(secCfg));
+      renderSecurityBadge();
+    }
+
+    async function hashPinSalted(pin, salt) {
+      const msg = `${salt}:${pin}:pmb_kartika_v2`;
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(msg);
+        const digest = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback hash if crypto.subtle unavailable on non-secure context
+      let h = 2166136261;
+      for (let i = 0; i < msg.length; i++) {
+        h ^= msg.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function generateSalt() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(16);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    function renderSecurityBadge() {
+      const badge = document.getElementById('secPinStatusBadge');
+      const disBtn = document.getElementById('disablePinBtn');
+      const hasPin = Boolean(secCfg.pinHash && secCfg.salt);
+      if (badge) {
+        badge.textContent = hasPin ? 'PIN 6 Digit Aktif' : 'PIN Belum Diatur';
+        badge.className = hasPin ? 'badge badge-green' : 'badge badge-amber';
+      }
+      if (disBtn) disBtn.style.display = hasPin ? 'inline-flex' : 'none';
+      const alSel = document.getElementById('secAutoLockMin');
+      if (alSel) alSel.value = String(secCfg.autoLockMin ?? 5);
+      const lhSel = document.getElementById('secLockOnHide');
+      if (lhSel) lhSel.value = secCfg.lockOnHide ? 'true' : 'false';
+      const ctInp = document.getElementById('secCloudToken');
+      if (ctInp && !ctInp.value) ctInp.value = secCfg.cloudToken || '';
+    }
+
+    async function saveSecuritySettings(e) {
+      e.preventDefault();
+      const newPin = (document.getElementById('secNewPin').value || '').trim();
+      const confPin = (document.getElementById('secConfirmPin').value || '').trim();
+      const autoLockMin = Number(document.getElementById('secAutoLockMin').value || 0);
+      const lockOnHide = document.getElementById('secLockOnHide').value === 'true';
+      const cloudToken = (document.getElementById('secCloudToken').value || '').trim();
+
+      if (newPin || confPin) {
+        if (!/^[0-9]{6}$/.test(newPin)) {
+          return toast('PIN harus berupa 6 digit angka (0–9).', 'error');
+        }
+        if (newPin !== confPin) {
+          return toast('Konfirmasi PIN tidak cocok.', 'error');
+        }
+        const salt = generateSalt();
+        secCfg.salt = salt;
+        secCfg.pinHash = await hashPinSalted(newPin, salt);
+        secCfg.failedAttempts = 0;
+        secCfg.lockUntil = 0;
+        document.getElementById('secNewPin').value = '';
+        document.getElementById('secConfirmPin').value = '';
+        toast('PIN keamanan 6 digit berhasil disimpan!');
+      } else {
+        toast('Pengaturan keamanan diperbarui.');
+      }
+
+      secCfg.autoLockMin = autoLockMin;
+      secCfg.lockOnHide = lockOnHide;
+      secCfg.cloudToken = cloudToken;
+      saveSecurityCfg();
+      resetIdleTimer();
+    }
+
+    function disablePinConfirm() {
+      if (!confirm('Nonaktifkan kunci PIN layar? Siapa pun yang membuka perangkat ini dapat melihat data.')) return;
+      secCfg.pinHash = '';
+      secCfg.salt = '';
+      secCfg.failedAttempts = 0;
+      secCfg.lockUntil = 0;
+      isLocked = false;
+      document.getElementById('lockScreen').classList.remove('active');
+      saveSecurityCfg();
+      toast('Kunci PIN dinonaktifkan.');
+    }
+
+    function lockAppNow() {
+      if (!secCfg.pinHash || !secCfg.salt) {
+        goPage('pengaturan');
+        toast('Buat PIN 6 digit terlebih dahulu di bagian Keamanan Akses.', 'error');
+        return;
+      }
+      isLocked = true;
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('lockClinicTitle').textContent = db?.settings?.clinicName || 'PMB Kartika';
+      document.getElementById('lockSubText').textContent = 'Masukkan 6 digit PIN keamanan untuk membuka';
+      document.getElementById('lockScreen').classList.add('active');
+    }
+
+    function pressPin(digit) {
+      if (Date.now() < (secCfg.lockUntil || 0)) {
+        const sisa = Math.ceil((secCfg.lockUntil - Date.now()) / 1000);
+        document.getElementById('pinError').textContent = `Terlalu banyak percobaan. Tunggu ${sisa} detik.`;
+        return;
+      }
+      if (pinBuffer.length >= 6) return;
+      pinBuffer += digit;
+      updatePinDots();
+      document.getElementById('pinError').textContent = '';
+      if (pinBuffer.length === 6) verifyPinBuffer();
+    }
+
+    function backspacePin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPinInput() {
+      pinBuffer = '';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((d, idx) => d.classList.toggle('filled', idx < pinBuffer.length));
+    }
+
+    async function verifyPinBuffer() {
+      const candidate = await hashPinSalted(pinBuffer, secCfg.salt);
+      if (candidate === secCfg.pinHash) {
+        secCfg.failedAttempts = 0;
+        secCfg.lockUntil = 0;
+        saveSecurityCfg();
+        pinBuffer = '';
+        isLocked = false;
+        document.getElementById('lockScreen').classList.remove('active');
+        resetIdleTimer();
+        toast('Akses dibuka.');
+      } else {
+        secCfg.failedAttempts = (secCfg.failedAttempts || 0) + 1;
+        if (secCfg.failedAttempts >= 5) {
+          const waitSec = Math.min(300, 30 * Math.pow(2, secCfg.failedAttempts - 5));
+          secCfg.lockUntil = Date.now() + waitSec * 1000;
+          document.getElementById('pinError').textContent = `PIN salah 5x. Dikunci selama ${waitSec} detik.`;
+        } else {
+          const sisaKesempatan = 5 - secCfg.failedAttempts;
+          document.getElementById('pinError').textContent = `PIN salah. Sisa percobaan: ${sisaKesempatan}x.`;
+        }
+        saveSecurityCfg();
+        pinBuffer = '';
+        updatePinDots();
+      }
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      if (!secCfg.pinHash || !secCfg.autoLockMin || secCfg.autoLockMin <= 0) return;
+      idleTimer = setTimeout(() => {
+        if (!isLocked) lockAppNow();
+      }, secCfg.autoLockMin * 60 * 1000);
+    }
+
+    // Prevent formula injection in CSV export
+    function safeCsvCell(val) {
+      let s = String(val ?? '');
+      if (/^[=+\-@]/.test(s.trim())) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
     // ============ REAL-TIME CLOUD SYNC ENGINE (FIREBASE RTDB REST) ============
     function getCloudEndpoint() {
       const base = (cloudCfg.dbUrl || '').trim().replace(/\/+$/, '');
       const room = (cloudCfg.roomKey || 'kartika_main').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
       if (!base) return '';
-      return `${base}/pmb_kartika/${room}.json`;
+      const tok = (secCfg.cloudToken || '').trim();
+      const suffix = tok ? '_' + Array.from(tok).reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16).replace('-', 'n') : '';
+      return `${base}/pmb_kartika/${room}${suffix}.json`;
     }
 
     function scheduleCloudPush() {
@@ -2913,7 +3280,7 @@
         rows.push(['ID','Tanggal','Pasien','Layanan','Total','Status','Metode']);
         db.bills.forEach(b => rows.push([b.id,b.date,getPatient(b.patientId).name,b.service,b.total,b.status,b.method]));
       }
-      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const csv = '\uFEFF' + rows.map(r => r.map(c => safeCsvCell(c)).join(',')).join('\n');
       downloadFile(csv, filename, 'text/csv;charset=utf-8;');
       toast(`Berhasil mengunduh ${filename}`);
     }
@@ -3021,6 +3388,19 @@
     }
 
     // Boot
+    loadSecurityCfg();
+    renderSecurityBadge();
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => {
+      window.addEventListener(ev, () => { if (!isLocked) resetIdleTimer(); }, { passive: true });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && secCfg.lockOnHide && secCfg.pinHash && secCfg.salt) {
+        lockAppNow();
+      }
+    });
+    if (secCfg.pinHash && secCfg.salt) {
+      lockAppNow();
+    }
     if (localStorage.getItem(LARGE_TEXT_KEY) === '1') {
       document.body.classList.add('large-text');
       document.getElementById('textSizeBtn').classList.add('active');
