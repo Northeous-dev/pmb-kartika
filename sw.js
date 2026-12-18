@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pmb-kartika-v3-offline';
+const CACHE_NAME = 'pmb-kartika-v4-offline';
 const CORE_ASSETS = [
   './',
   './index.html',
