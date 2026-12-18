@@ -82,7 +82,7 @@
     .sidebar {
       width: var(--sidebar-w);
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
+      
       border-right: 1px solid var(--rose-100);
       display: flex;
       flex-direction: column;
@@ -102,8 +102,8 @@
     }
 
     .brand-logo-wrap {
-      width: 52px;
-      height: 52px;
+      width: 66px;
+      height: 66px;
       border-radius: 14px;
       background: #ffffff;
       border: 2px solid var(--rose-200);
@@ -219,7 +219,7 @@
       top: 0;
       z-index: 30;
       background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(14px);
+      
       border-bottom: 1px solid var(--rose-100);
       padding: 10px 22px;
       display: flex;
@@ -237,8 +237,8 @@
 
     .mobile-logo-mini {
       display: none;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       background: #fff;
       border: 1.5px solid var(--rose-200);
@@ -744,7 +744,7 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
+      
       z-index: 100;
       display: none;
       align-items: center;
@@ -788,7 +788,7 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
+      
       z-index: 90;
       display: none;
       align-items: flex-end;
@@ -860,7 +860,7 @@
       left: 0;
       right: 0;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
+      
       border-top: 1px solid var(--rose-100);
       z-index: 45;
       padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
@@ -1119,14 +1119,14 @@
         radial-gradient(560px circle at 88% 14%, rgba(244, 185, 66, 0.14), transparent 58%),
         radial-gradient(700px circle at 50% 90%, rgba(13, 148, 136, 0.08), transparent 60%),
         #fff7f8 !important;
-      background-attachment: fixed;
+      
     }
 
     /* Smooth Floating Pill Cards */
     .card, .kpi-card, .inv-m-card, .pt-m-card {
       background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      
+      
       border: 1.5px solid rgba(254, 205, 213, 0.72);
       box-shadow: 0 8px 28px rgba(236, 91, 114, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
       border-radius: 22px;
@@ -1141,8 +1141,8 @@
     .hero-showcase {
       position: relative;
       background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(255,241,243,0.88) 52%, rgba(255,251,235,0.88) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      
+      
       border: 1.5px solid rgba(254, 205, 213, 0.85);
       border-radius: 28px;
       padding: 28px 24px 24px;
@@ -1304,7 +1304,7 @@
 
     .service-card {
       background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
+      
       border: 1.5px solid rgba(254, 205, 213, 0.7);
       border-radius: 20px;
       padding: 16px;
@@ -1380,17 +1380,17 @@
 
     /* Smooth Page Transition Animation + Ripple Click Effect */
     .page-section.active {
-      animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: pageEnter 0.2s ease-out both;
     }
     .page-section.leaving {
       display: block !important;
-      animation: pageExit 0.16s ease forwards;
+      animation: pageExit 0.1s ease forwards;
       pointer-events: none;
     }
 
     @keyframes pageEnter {
-      0% { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(4px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes pageExit {
@@ -1630,9 +1630,11 @@
             <div class="hero-blob-1"></div>
             <div class="hero-blob-2"></div>
 
-            <div class="hero-pill-badge">
-              <img id="heroLogoImg" src="./assets/logo.png" alt="Logo" style="width:18px;height:18px;border-radius:50%;background:#fff;object-fit:contain;" />
-              <span id="heroGreeting">PMB KARTIKA • OFFLINE & SYNC</span>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px;">
+              <img id="heroLogoImg" src="./assets/logo.png" alt="Logo PMB Kartika" style="width:108px;height:108px;border-radius:24px;background:#fff;border:2.5px solid var(--rose-200);padding:6px;object-fit:contain;box-shadow:0 10px 26px rgba(236,91,114,0.18);" />
+              <div class="hero-pill-badge" style="margin-bottom:0;">
+                <span id="heroGreeting">PMB KARTIKA • OFFLINE & SYNC</span>
+              </div>
             </div>
 
             <div class="hero-watermark" id="heroClinicTitle">Praktek Mandiri Bidan Kartika</div>
@@ -2757,7 +2759,7 @@
             if (pendingSync) pushToCloud(false);
             else pullFromCloud(false);
           }
-        }, 5500);
+        }, 20000);
       }
     }
 
@@ -2994,8 +2996,8 @@
           s.classList.remove('active', 'leaving');
         });
         target.classList.add('active');
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderPageSection(page);
+        window.scrollTo({ top: 0, behavior: 'auto' });
         if (bar) {
           bar.style.width = '100%';
           setTimeout(() => { bar.style.opacity = '0'; setTimeout(() => { bar.style.width = '0%'; }, 220); }, 180);
@@ -3005,7 +3007,7 @@
       clearTimeout(navAnimTimer);
       if (current && current !== target) {
         current.classList.add('leaving');
-        navAnimTimer = setTimeout(switchNow, 150);
+        navAnimTimer = setTimeout(switchNow, 80);
       } else {
         switchNow();
       }
@@ -3051,6 +3053,19 @@
     }
 
     // ============ RENDER ALL ============
+    function renderPageSection(page) {
+      updateSyncUI();
+      if (page === 'beranda') { renderAll(); return; }
+      renderSelectOptions();
+      if (page === 'antrean') renderQueues(db.queues.filter(q => q.date === todayISO() && q.status !== 'Batal'));
+      else if (page === 'pasien') renderPatients();
+      else if (page === 'jadwal') renderReminders(buildReminders());
+      else if (page === 'inventaris') renderInventory();
+      else if (page === 'kasir') renderCashier();
+      else if (page === 'pengaturan') renderReportsAndSettings();
+      else if (page === 'periksa') { checkRiskBadges(); renderRxList(); }
+    }
+
     function renderAll() {
       const s = db.settings;
       document.getElementById('sidebarClinicName').textContent = s.clinicName.replace('Praktek Mandiri Bidan', 'PMB');
