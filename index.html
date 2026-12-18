@@ -1297,7 +1297,7 @@
 
     .services-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -1724,6 +1724,15 @@
               </div>
               <div class="service-card-title">Obat, Alkon & Vaksin</div>
               <div class="service-card-desc">Pantau stok menipis, harga & tanggal kedaluwarsa.</div>
+            </button>
+
+            <button class="service-card" onclick="quickStartService('Umum')">
+              <div class="service-card-top">
+                <div class="service-card-icon qi-blue">🩺</div>
+                <span class="service-card-arrow">→</span>
+              </div>
+              <div class="service-card-title">Pasien Umum</div>
+              <div class="service-card-desc">Demam, batuk, cek tensi/gula/kolesterol, luka & rujukan.</div>
             </button>
 
             <button class="service-card" onclick="goPage('kasir')">
@@ -2258,6 +2267,7 @@
         <button class="quick-tile" onclick="closeMenuSheet();goPage('pasien')"><div class="quick-icon qi-blue">👩</div><div class="quick-label">Data Pasien</div></button>
         <button class="quick-tile" onclick="closeMenuSheet();goPage('jadwal')"><div class="quick-icon qi-green">💬</div><div class="quick-label">Jadwal & WA</div></button>
         <button class="quick-tile" onclick="closeMenuSheet();goPage('inventaris')"><div class="quick-icon qi-purple">💊</div><div class="quick-label">Obat & Alkon</div></button>
+        <button class="quick-tile" onclick="closeMenuSheet();quickStartService('Umum')"><div class="quick-icon qi-blue">🩺</div><div class="quick-label">Umum</div></button>
         <button class="quick-tile" onclick="closeMenuSheet();goPage('kasir')"><div class="quick-icon qi-rose">🧾</div><div class="quick-label">Kasir</div></button>
         <button class="quick-tile" onclick="closeMenuSheet();goPage('pengaturan')"><div class="quick-icon qi-teal">☁️</div><div class="quick-label">Sync & Backup</div></button>
         <button class="quick-tile" onclick="closeMenuSheet();triggerInstallApp()"><div class="quick-icon qi-gold">📲</div><div class="quick-label">Install App</div></button>
@@ -2924,6 +2934,7 @@
           <button class="quick-tile" onclick="closeModal();quickStartService('ANC')"><div class="quick-icon qi-teal">🤰</div><div class="quick-label">Periksa ANC (Hamil)</div></button>
           <button class="quick-tile" onclick="closeModal();quickStartService('KB')"><div class="quick-icon qi-blue">💊</div><div class="quick-label">Layanan KB</div></button>
           <button class="quick-tile" onclick="closeModal();quickStartService('Imunisasi')"><div class="quick-icon qi-green">🛡️</div><div class="quick-label">Imunisasi Bayi</div></button>
+          <button class="quick-tile" onclick="closeModal();quickStartService('Umum')"><div class="quick-icon qi-blue">🩺</div><div class="quick-label">Pasien Umum</div></button>
           <button class="quick-tile" onclick="closeModal();openQuickSaleModal()"><div class="quick-icon qi-purple">🧾</div><div class="quick-label">Kasir Cepat</div></button>
         </div>
       `;
@@ -3334,8 +3345,28 @@
         `;
       } else {
         box.innerHTML = `
+          <div class="grid grid-4">
+            <div class="form-group"><label>Lama Keluhan (Hari)</label><input type="number" id="fDaysSick" min="0" placeholder="Contoh: 2" /></div>
+            <div class="form-group"><label>Cek Lab / Penunjang</label>
+              <select id="fLabCheck">
+                <option value="Tidak ada">Tidak ada</option>
+                <option value="Gula Darah Sewaktu (GDS)">Gula Darah Sewaktu (GDS)</option>
+                <option value="Asam Urat">Asam Urat</option>
+                <option value="Kolesterol Total">Kolesterol Total</option>
+                <option value="Cek Hb / Hemoglobin">Cek Hb / Hemoglobin</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Hasil Cek / Catatan</label><input type="text" id="fLabResult" placeholder="Contoh: GDS 115 mg/dL" /></div>
+            <div class="form-group"><label>Status Rujukan</label>
+              <select id="fReferral">
+                <option value="Rawat Jalan PMB">Rawat Jalan PMB</option>
+                <option value="Rujuk Puskesmas">Rujuk Puskesmas</option>
+                <option value="Rujuk RS / Dokter Sp.">Rujuk RS / Dokter Sp.</option>
+              </select>
+            </div>
+          </div>
           <div class="grid grid-2">
-            <div class="form-group"><label>Tindakan / Layanan</label><input type="text" id="fGeneralAct" placeholder="Contoh: Cek Hb / Konsultasi kebidanan" /></div>
+            <div class="form-group"><label>Tindakan / Layanan Umum</label><input type="text" id="fGeneralAct" placeholder="Contoh: Demam & batuk, rawat luka, konsultasi" /></div>
             <div class="form-group"><label>Jadwal Kontrol (Opsional)</label><input type="date" id="fNextDate" /></div>
           </div>
         `;
@@ -3432,7 +3463,14 @@
       } else if (service === 'Nifas') {
         details = { kf: document.getElementById('fKf')?.value || '', lokia: document.getElementById('fLokia')?.value || '', involusi: document.getElementById('fInvolusi')?.value || '', luka: document.getElementById('fLuka')?.value || '', vitA: document.getElementById('fVitA')?.value || '', asi: document.getElementById('fAsi')?.value || '', nextDate: document.getElementById('fNextDate')?.value || '' };
       } else {
-        details = { action: document.getElementById('fGeneralAct')?.value || '', nextDate: document.getElementById('fNextDate')?.value || '' };
+        details = {
+          daysSick: document.getElementById('fDaysSick')?.value || '',
+          labCheck: document.getElementById('fLabCheck')?.value || '',
+          labResult: document.getElementById('fLabResult')?.value || '',
+          referral: document.getElementById('fReferral')?.value || 'Rawat Jalan PMB',
+          action: document.getElementById('fGeneralAct')?.value || '',
+          nextDate: document.getElementById('fNextDate')?.value || ''
+        };
       }
 
       const serviceFee = Number(document.getElementById('emrServiceFee').value || 0);
@@ -3538,6 +3576,18 @@
             <div class="form-group"><label>Golongan Darah</label><select id="pBlood">${['-','A','B','AB','O'].map(g => `<option ${p?.blood===g?'selected':''}>${g}</option>`).join('')}</select></div>
             <div class="form-group"><label>Riwayat Alergi</label><input type="text" id="pAllergy" value="${escapeHtml(p?.allergy || 'Tidak ada')}" /></div>
           </div>
+                    <div class="grid grid-2">
+            <div class="form-group"><label>Jenis Kelamin / Kategori</label>
+              <select id="pGender">
+                ${['Perempuan','Laki-laki','Anak / Bayi'].map(g => `<option ${p?.gender===g?'selected':''}>${g}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label>Jenis Pasien Utama</label>
+              <select id="pType">
+                ${['Umum & Kebidanan','Pasien Umum','Ibu Hamil / KB','Bayi / Anak'].map(t => `<option ${p?.patientType===t?'selected':''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
           <div class="form-group"><label>Alamat</label><textarea id="pAddress" rows="2">${escapeHtml(p?.address || '')}</textarea></div>
         </form>
       `;
@@ -3551,6 +3601,8 @@
         name: document.getElementById('pName').value.trim(), dob: document.getElementById('pDob').value,
         husband: document.getElementById('pHusband').value.trim(), phone: document.getElementById('pPhone').value.trim(),
         blood: document.getElementById('pBlood').value, allergy: document.getElementById('pAllergy').value.trim() || 'Tidak ada',
+        gender: document.getElementById('pGender')?.value || 'Perempuan',
+        patientType: document.getElementById('pType')?.value || 'Umum & Kebidanan',
         address: document.getElementById('pAddress').value.trim()
       };
       if (editId) {
